@@ -223,7 +223,7 @@ footer a{color:var(--cyan);text-decoration:none;border-bottom:1px solid rgba(98,
   <ol id="nodes"></ol>
 </main>
 
-<footer>Click a node to open its branches · click again to fold them · hover for the full story<br><a href="index.html">Return to the walk</a></footer>
+<footer>Click a node to open its branches · click again to fold them · hover for the full story<br><a href="index.html#observer">Return to the throne</a></footer>
 
 <div id="tip" role="tooltip" aria-hidden="true"></div>
 
@@ -619,6 +619,13 @@ document.addEventListener('focusin', e => {
 document.addEventListener('focusout', hideTip);
 addEventListener('scroll', () => { if(tipFor && !tipFor.matches(':hover')) hideTip(); }, {passive:true});
 document.addEventListener('keydown', e => { if(e.key === 'Escape') hideTip(); });
+const returnLink = document.querySelector('footer a');
+returnLink?.addEventListener('click', e => {
+  if(window.parent !== window){
+    e.preventDefault();
+    window.parent.postMessage({type:'unlived:close-chart'}, '*');
+  }
+});
 }
 </script>
 </body>
