@@ -385,7 +385,7 @@ window.__unlivedT = setTimeout(function(){ if(!window.__unlivedReady){ var f=doc
    STORY — seven life choices
    ========================================================= */
 const LIFE = [
- { age:17, chapter:'The Two Letters', major:true,
+ { age:17, chapter:'The First Compromise', major:true,
    q:'Two acceptance letters lie on the kitchen table. One is for the thing you love. One is for the thing your family prays you’ll choose. And underneath both, a quieter voice whispers: neither.',
    options:[
     { label:'Study what you love — art', glimpse:'a painter with paint under every nail', trait:'bold',
@@ -404,7 +404,7 @@ const LIFE = [
       cost:'You never had a place that was yours. At thirty you had a thousand friends and nobody who knew your middle name.',
       quote:'You saw the whole world, and the world never once saw you stay.' }
    ]},
- { age:19, chapter:'The 2 a.m. Call', major:false,
+ { age:19, chapter:'The Night You Choose', major:false,
    q:'2:07 a.m. Your best friend is on the phone, voice breaking. They need you — six hours away by train. The exam that decides your scholarship is at nine.',
    options:[
     { label:'Get on the night train', glimpse:'a friend who never forgot that night', trait:'heart',
@@ -418,7 +418,7 @@ const LIFE = [
       cost:'Your friend stopped calling. Ten years later you saw their wedding photos online. You weren’t invited, and you understood why.',
       quote:'You got the answer right and the question wrong.' }
    ]},
- { age:24, chapter:'The Ocean Offer', major:true,
+ { age:24, chapter:'The Price of Leaving', major:true,
    q:'An email arrives from across the ocean: the job you have worked your whole life for. Everyone you love lives here.',
    options:[
     { label:'Take it. Leave.', glimpse:'a city of strangers that slowly became home', trait:'bold',
@@ -432,7 +432,7 @@ const LIFE = [
       cost:'You watched people with half your talent become the names you once dreamed of. You clapped for them, and went home quiet.',
       quote:'You stayed for everyone, and kept wondering who you would have been if you had gone.' }
    ]},
- { age:28, chapter:'The Question', major:true,
+ { age:28, chapter:'The Price of Staying', major:true,
    q:'Someone you love asks you to build a life together. You love them. You’re just not sure you’re ready to be sure.',
    options:[
     { label:'Say yes', glimpse:'a home with two names on the door', trait:'heart',
@@ -451,7 +451,7 @@ const LIFE = [
       cost:'At fifty you realised you had never let anyone close enough to hurt you — or to truly know you.',
       quote:'You guarded your heart so well that nothing ever reached it.' }
    ]},
- { age:35, chapter:'The Idea', major:false,
+ { age:35, chapter:'The Cost of Success', major:false,
    q:'There is an idea that will not leave you alone. Chasing it means betting everything you have saved, and walking out of a safe, steady job.',
    options:[
     { label:'Take the leap', glimpse:'a dream with your name on the door', trait:'bold',
@@ -465,7 +465,7 @@ const LIFE = [
       cost:'Ten years later someone else built your idea. You saw it on the news and turned the television off.',
       quote:'Safety is a beautiful house with no windows.' }
    ]},
- { age:47, chapter:'The Hospital Window', major:true,
+ { age:47, chapter:'The Last Duty', major:true,
    q:'Your mother is ill. The doctors say months, maybe a year. Your career has never been higher, and the next promotion is yours if you stay.',
    options:[
     { label:'Step away and care for her', glimpse:'afternoons by a window, holding her hand', trait:'heart',
@@ -479,7 +479,7 @@ const LIFE = [
       cost:'You were in a meeting when she passed. Her last words were a question: whether you were on your way.',
       quote:'You gave her everything money could buy, except the one thing she asked for.' }
    ]},
- { age:63, chapter:'The Message', major:true,
+ { age:63, chapter:'The Open Door', major:true,
    q:'A message from an old friend you hurt, decades ago. Just three words: “Can we talk?”',
    options:[
     { label:'Call them and say sorry', glimpse:'two old friends laughing like teenagers', trait:'heart',
@@ -605,39 +605,39 @@ const CHAPTER_QUESTIONS = [
 /* These are deliberately scheduled between the seven visible life nodes.
    They are consequences, not extra branches in the observer tree. */
 const SIDE_EVENTS = [
-  {id:'first-studio', age:18, chapter:'The first room', requires:{choice:{chapter:0, value:0}}, q:'Your family asks you to abandon art for one year and take a paying job. The money would prevent your sister from leaving school. What do you do?', options:[
+  {id:'first-studio', age:18, chapter:'Your Sister’s Future', requires:{choice:{chapter:0, value:0}}, q:'Your family asks you to abandon art for one year and take a paying job. The money would prevent your sister from leaving school. What do you do?', options:[
     {label:'Take the job and keep painting at night', glimpse:'a life divided between duty and the canvas', narr:'You took the job. It saved your sister’s place, but the years afterward were built around a promise that nobody else remembered making.'},
     {label:'Refuse and protect the life you chose', glimpse:'a door closed on the family table', narr:'You protected the work. Your sister stayed angry for years, and success never completely paid for that silence.'}
   ]},
-  {id:'first-clinic', age:18, chapter:'The first room', requires:{choice:{chapter:0, value:1}}, q:'A senior doctor asks you to sign off on a mistake made by someone powerful. Reporting it could end your training. What do you do?', options:[
+  {id:'first-clinic', age:18, chapter:'The Signature', requires:{choice:{chapter:0, value:1}}, q:'A senior doctor asks you to sign off on a mistake made by someone powerful. Reporting it could end your training. What do you do?', options:[
     {label:'Report it', glimpse:'a career nearly ended before it began', narr:'You reported it. You lost the placement, but years later people trusted your name because of the choice you made when nobody was watching.'},
     {label:'Sign and stay quiet', glimpse:'a clean record with a mark beneath it', narr:'You stayed. The patient recovered, but the knowledge that you had protected your future stayed with you longer than the promotion did.'}
   ]},
-  {id:'friend-promise', age:22, chapter:'The long middle', requires:{choice:{chapter:1, value:0}}, q:'Your friend has rebuilt their life and asks you to join a risky venture. It could make both of you independent, or leave you both broke. What do you say?', options:[
+  {id:'friend-promise', age:22, chapter:'The Shared Risk', requires:{choice:{chapter:1, value:0}}, q:'Your friend has rebuilt their life and asks you to join a risky venture. It could make both of you independent, or leave you both broke. What do you say?', options:[
     {label:'Risk it together', glimpse:'two names on an uncertain lease', narr:'You risked your savings on the friendship. It failed first, then taught you both how to build something without pretending it was safe.'},
     {label:'Keep the friendship separate from money', glimpse:'love protected from the ledger', narr:'You protected the friendship from the business. It survived, but a part of you always wondered what the two of you might have made.'}
   ]},
-  {id:'friend-gallery', age:39, chapter:'The long middle', requires:{choice:{chapter:1, value:0}, side:{id:'friend-promise', value:0}}, q:'Twenty years later, your friend offers you a place in their new art gallery. The gallery is struggling and your own career is stable. What do you do?', options:[
+  {id:'friend-gallery', age:39, chapter:'The Gallery Offer', requires:{choice:{chapter:1, value:0}, side:{id:'friend-promise', value:0}}, q:'Twenty years later, your friend offers you a place in their new art gallery. The gallery is struggling and your own career is stable. What do you do?', options:[
     {label:'Leave my job and save it with them', glimpse:'a second beginning built on an old promise', narr:'You kept the promise in the most expensive way possible. The gallery survived, and your life changed direction because you chose a person over a safe title.'},
     {label:'Invest money, but keep my own life', glimpse:'help offered without surrendering the road', narr:'You helped without disappearing into their dream. The friendship survived the boundary, though neither of you got exactly what you once imagined.'}
   ]},
-  {id:'ocean-return', age:22, chapter:'The long middle', requires:{choice:{chapter:2, value:0}}, q:'Your family asks you to return permanently to run the small business that supported you growing up. The offer abroad has just become permanent. What do you choose?', options:[
+  {id:'ocean-return', age:22, chapter:'The Family Business', requires:{choice:{chapter:2, value:0}}, q:'Your family asks you to return permanently to run the small business that supported you growing up. The offer abroad has just become permanent. What do you choose?', options:[
     {label:'Return and take responsibility', glimpse:'a future exchanged for a family name', narr:'You returned. The business survived, and so did the family, but sometimes you caught yourself measuring the life you saved against the life you left.'},
     {label:'Stay abroad and send what I can', glimpse:'love carried across an ocean', narr:'You stayed. Money solved some problems; distance became the one it could not.'}
   ]},
-  {id:'shared-home', age:31, chapter:'The shared life', requires:{choice:{chapter:3, value:0}}, q:'Your partner is offered a life-changing job in another country. Your own work is finally becoming successful. Whose opportunity do you choose?', options:[
+  {id:'shared-home', age:31, chapter:'Two Careers, One Home', requires:{choice:{chapter:3, value:0}}, q:'Your partner is offered a life-changing job in another country. Your own work is finally becoming successful. Whose opportunity do you choose?', options:[
     {label:'Follow them and start again', glimpse:'love carried into an unfamiliar city', narr:'You followed. The relationship deepened, but the version of your career that might have existed there became one of your private ghosts.'},
     {label:'Ask them to stay for my chance', glimpse:'a love tested by the shape of ambition', narr:'They stayed. You became successful, and years later you had to ask whether success was worth making someone else smaller.'}
   ]},
-  {id:'idea-debt', age:39, chapter:'The idea', requires:{choice:{chapter:4, value:0}}, q:'An investor offers enough money to make the idea enormous, but wants you to remove the people who helped you begin. What do you do?', options:[
+  {id:'idea-debt', age:39, chapter:'The Investor’s Price', requires:{choice:{chapter:4, value:0}}, q:'An investor offers enough money to make the idea enormous, but wants you to remove the people who helped you begin. What do you do?', options:[
     {label:'Take the deal and pay everyone out', glimpse:'success with fewer chairs around the table', narr:'You took the deal. The company grew, and every celebration had one fewer person who remembered the beginning.'},
     {label:'Refuse and stay small together', glimpse:'a slower life with the first names still there', narr:'You refused. The idea stayed smaller, but the people who built it with you still recognised the life it became.'}
   ]},
-  {id:'mother-recipe', age:52, chapter:'The inheritance', requires:{choice:{chapter:5, value:0}}, q:'After your mother dies, you discover she left her house to you and your estranged sibling together. Selling it would solve your debts. Keeping it would force a conversation. What do you do?', options:[
+  {id:'mother-recipe', age:52, chapter:'The House She Left', requires:{choice:{chapter:5, value:0}}, q:'After your mother dies, you discover she left her house to you and your estranged sibling together. Selling it would solve your debts. Keeping it would force a conversation. What do you do?', options:[
     {label:'Sell it and divide everything fairly', glimpse:'an ending made clean by paperwork', narr:'You sold the house. Nobody could accuse you of cheating, but fairness did not feel the same as forgiveness.'},
     {label:'Keep it and try to repair the family', glimpse:'old rooms opened to an old wound', narr:'You kept the house long enough for the family to speak honestly. The repair was incomplete, but it was real.'}
   ]},
-  {id:'last-chair', age:58, chapter:'The final room', requires:{choice:{chapter:6, value:0}}, q:'Your old friend asks you to become the legal guardian of their child. You are older, tired, and the child has other relatives. What do you decide?', options:[
+  {id:'last-chair', age:58, chapter:'The Guardian’s Choice', requires:{choice:{chapter:6, value:0}}, q:'Your old friend asks you to become the legal guardian of their child. You are older, tired, and the child has other relatives. What do you decide?', options:[
     {label:'Say yes and rearrange my life', glimpse:'an unexpected final responsibility', narr:'You said yes. Your last chapter became difficult and noisy and full of a love you had not planned for.'},
     {label:'Say no, but remain present', glimpse:'care with a boundary around it', narr:'You said no to guardianship and yes to being there. It was not the heroic answer, but it was an honest one.'}
   ]}
@@ -1484,6 +1484,7 @@ function walkAlong(curve, tube, duration=DECISION_WALK_SECONDS, ageStart=null, a
 
 /* ---------- question ---------- */
 let pendingPick = null;
+let questionSerial = 0;
 function askQuestion(k, question=LIFE[k], questionIndex=0, questionTotal=1){
   return new Promise(async res=>{
     const q=question;
@@ -1491,7 +1492,8 @@ function askQuestion(k, question=LIFE[k], questionIndex=0, questionTotal=1){
     setLife(k,false);
     setAge(q.age==null ? LIFE[k].age : q.age);
     $('#qage').textContent=`AGE ${q.age}`;
-    $('#qnum').textContent=questionTotal>1 ? `QUESTION ${questionIndex+1} / ${questionTotal}` : (q.id ? 'A MOMENT ALONG THE WAY' : `DECISION ${pad(k+1)} / ${pad(LIFE.length)}`);
+    const sequence=++questionSerial;
+    $('#qnum').textContent=`DECISION ${pad(sequence)}`;
     $('#qchap').textContent=q.chapter || LIFE[k].chapter;
     const box=$('#qopts'); box.innerHTML='';
     $('#qpanel').classList.add('show');
@@ -1531,18 +1533,20 @@ function sideEventAllowed(event){
 
 async function unfoldSideEvent(anchor,event,answer){
   const node=nodes[anchor], opts=event.options, n=opts.length;
-  clearStubs(answer); sound.chime(anchor); flash(); cam.shake=.35;
+  clearStubs(-1); sound.chime(anchor); flash(); cam.shake=.35;
   addNodeOrb(node,event.age);
-  const a=optAngle(answer,n), chosenEnd=node.clone().add(new V3(Math.sin(a)*2.1,0,-2.5));
-  const chosen=new THREE.CatmullRomCurve3([node.clone(),node.clone().add(new V3(Math.sin(a)*.8,0,-1.1)),chosenEnd]);
-  const tube=makeTube(chosen,.075,GOLD_HI,.95,60); roads.push(tube); grow(tube,.9);
+  const a=optAngle(answer,n), chosenDir=new V3(Math.sin(a),0,-Math.cos(a)).normalize();
+  const chosenEnd=node.clone().addScaledVector(chosenDir,7.6);
+  const chosenMid=node.clone().addScaledVector(chosenDir,3.8).add(new V3(rand(-.35,.35),.05,rand(-.35,.35)));
+  const chosen=new THREE.CatmullRomCurve3([node.clone(),chosenMid,chosenEnd]);
+  const tube=makeTube(chosen,.09,GOLD_HI,1,140); roads.push(tube); grow(tube,.9);
   opts.forEach((o,j)=>{ if(j===answer) return;
-    const aj=optAngle(j,n), dir=new V3(Math.sin(aj),.16,-Math.cos(aj)).normalize();
-    const tip=growGhost(node.clone().setY(.06),dir,4.2,1,.1,ghostColor(anchor+1),anchor);
+    const aj=optAngle(j,n), dir=new V3(Math.sin(aj),.26,-Math.cos(aj)).normalize();
+    const tip=growGhost(node.clone().setY(.06),dir,7.6,2,.15,ghostColor(anchor),anchor);
     const lbl=addLabel('↳ '+o.glimpse,tip.clone().add(new V3(0,.7,0)),'glbl');
     setTimeout(()=>lbl.element.classList.add('show'),700); ghostLabels.push({obj:lbl,k:anchor}); unlived++;
   });
-  setCount(unlived); setCam('overview',node,1.6); await wait(.9);
+  setCount(unlived); sound.whoosh(); setCam('overview',node,1.6); await wait(2.8);
 }
 
 const TRAVEL_DISTANCE=10;
@@ -1598,7 +1602,7 @@ function nextPoint(k, i){ return equalPathSegment(nodes[k],optAngle(i,LIFE[k].op
 async function unfold(k, i){
   const node=nodes[k], opts=LIFE[k].options, n=opts.length, last=k===LIFE.length-1;
   choices[k]=i; saveJourney(); setLife(k,true);
-  clearStubs(i); sound.chime(k); flash(); cam.shake=.45;
+  clearStubs(-1); sound.chime(k); flash(); cam.shake=.45;
   addNodeOrb(node, LIFE[k].age);
   const a=optAngle(i,n);
   let curve, tube, route=null;
@@ -1606,7 +1610,6 @@ async function unfold(k, i){
     route=buildDecisionRoute(k,i);
     route.segments.forEach((seg,s)=>{
       seg.tube=makeTube(seg.curve,.09,GOLD_HI,1,140); roads.push(seg.tube);
-      tween({dur:.9,delay:s*.12,update:p=>setGrow(seg.tube,.3*p)});
     });
     curve=route.segments[0].curve; tube=route.segments[0].tube;
     nodes[k+1]=route.end.clone();
@@ -1718,6 +1721,7 @@ async function begin(){
 $('#begin').addEventListener('click', begin);
 
 async function journey(){
+  questionSerial=0;
   // the first stretch of road
   const S=new V3(0,.04,0);
   const c0=new THREE.CatmullRomCurve3([S, new V3(0,.04,-3), new V3(.25,.04,-6), nodes[0].clone()]);
