@@ -1305,8 +1305,8 @@ function hoverStub(i){
 function clearStubs(keep){
   stubs.forEach(s=>{
     scene.remove(s.lbl);
-    const m=s.tube.material, om=s.orb.material;
-    tweenP({dur:.6, update:p=>{ m.opacity=(s.i===keep?1:.5)*(1-p); om.opacity=.95*(1-p); }}).then(()=>{ disposeObj(s.tube); disposeObj(s.orb); });
+    disposeObj(s.tube);
+    disposeObj(s.orb);
   });
   stubs=[];
 }
@@ -1535,11 +1535,6 @@ async function unfoldSideEvent(anchor,event,answer){
   const node=nodes[anchor], opts=event.options, n=opts.length;
   clearStubs(-1); sound.chime(anchor); flash(); cam.shake=.35;
   addNodeOrb(node,event.age);
-  const a=optAngle(answer,n), chosenDir=new V3(Math.sin(a),0,-Math.cos(a)).normalize();
-  const chosenEnd=node.clone().addScaledVector(chosenDir,7.6);
-  const chosenMid=node.clone().addScaledVector(chosenDir,3.8).add(new V3(rand(-.35,.35),.05,rand(-.35,.35)));
-  const chosen=new THREE.CatmullRomCurve3([node.clone(),chosenMid,chosenEnd]);
-  const tube=makeTube(chosen,.09,GOLD_HI,1,140); roads.push(tube); grow(tube,.9);
   opts.forEach((o,j)=>{ if(j===answer) return;
     const aj=optAngle(j,n), dir=new V3(Math.sin(aj),.26,-Math.cos(aj)).normalize();
     const tip=growGhost(node.clone().setY(.06),dir,7.6,2,.15,ghostColor(anchor),anchor);
