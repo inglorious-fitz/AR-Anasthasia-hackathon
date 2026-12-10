@@ -62,6 +62,9 @@ h1::after{color:#ff5fa8;opacity:.45;mix-blend-mode:screen;animation:gl2 4s infin
 .meta{margin-top:18px;font:400 13px/1.5 var(--mono);color:var(--dim)}
 #skip{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:21;background:none;border:1px solid var(--line);color:var(--dim);font:13px/1 var(--mono);padding:10px 14px;border-radius:2px;pointer-events:auto}
 #skip:hover{color:var(--amber);border-color:var(--amber)}
+#hurryBtn{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:21;background:rgba(5,3,7,.55);border:1px solid var(--line);color:var(--dim);font:13px/1 var(--mono);padding:10px 14px;border-radius:2px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#hurryBtn:hover,#hurryBtn:focus-visible{color:var(--amber);border-color:var(--amber);outline:none}
+#hurryBtn[aria-pressed="true"]{color:var(--amber-hi);border-color:var(--amber);background:rgba(255,170,70,.16)}
 
 /* HUD */
 #hud{position:fixed;top:0;left:0;right:0;z-index:10;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,3vw) 14px;font:13px/1.2 var(--mono);color:var(--dim);background:linear-gradient(rgba(5,3,7,.75),transparent);opacity:0;transition:opacity 1.2s;pointer-events:none}
@@ -301,6 +304,7 @@ body.zoomed .tlbl.age{opacity:0}
   </div>
 </section>
 <button id="skip">Skip intro ›</button>
+<button id="hurryBtn" type="button" hidden aria-pressed="false" title="Speeds up the walk (same as holding Space)">Skip walk ››</button>
 
 <header id="hud">
   <div class="brand"><b>UNLIVED</b><span>Timeline monitor</span></div>
@@ -1351,7 +1355,7 @@ function walkAlong(curve, tube, duration=DECISION_WALK_SECONDS, ageStart=null, a
   const fullD=curve.getLength(), D=Math.max(.01,fullD*Math.abs(u1-u0));
   const dur=Math.max(.35,duration), ta=Math.min(WALK_RAMP,dur*.24), v=D/Math.max(.1,dur-ta);
   let last=0;
-  state.walking=true;
+  state.walking=true; showHurryBtn(true);
   return tweenP({dur, ease:E.lin, update:p=>{
     const t=p*dur;
     const d = t<ta ? .5*v/ta*t*t : (t>dur-ta ? D - .5*v/ta*(dur-t)*(dur-t) : v*ta/2 + v*(t-ta));
@@ -1366,7 +1370,7 @@ function walkAlong(curve, tube, duration=DECISION_WALK_SECONDS, ageStart=null, a
     fig.heading=Math.atan2(tg.x,tg.z);
     if(tube) setGrow(tube, Math.max(tube.userData.p||0, Math.min(1, u+ROAD_LEAD)));
     if(ageStart!=null && ageEnd!=null) setAge(lerp(ageStart,ageEnd,localU));
-  }, done:()=>{ state.walking=false; fig.speed=0; }});
+  }, done:()=>{ state.walking=false; fig.speed=0; showHurryBtn(false); }});
 }
 
 /* ---------- question ---------- */
@@ -2390,6 +2394,12 @@ addEventListener('resize', ()=>{ if(!TT.ready) return; const s=pointScale(); TT.
 /* ---------- pointer ---------- */
 const ray=new THREE.Raycaster(), ptr=new THREE.Vector2(); let downAt=null;
 const HURRY=4; let hurry=false;   // hold Space while he walks
+// on-screen equivalent of holding Space: one click hurries the rest of the current walk
+let hurryBtn=false;
+function setHurryBtn(on){ hurryBtn=on; const b=$('#hurryBtn'); if(b) b.setAttribute('aria-pressed', on?'true':'false'); }
+function showHurryBtn(on){ const b=$('#hurryBtn'); if(!b) return; if(!on){ setHurryBtn(false); if(document.activeElement===b) b.blur(); } b.hidden=!on; }
+$('#hurryBtn').addEventListener('pointerdown', e=>{ if(e.button===0 && state.walking) setHurryBtn(true); });
+$('#hurryBtn').addEventListener('click', ()=>{ if(state.walking) setHurryBtn(true); });
 function setPtr(e){ ptr.x=e.clientX/innerWidth*2-1; ptr.y=-(e.clientY/innerHeight)*2+1; ray.setFromCamera(ptr,viewCam); }
 const obsPtrs=new Map(); let obsDown=null, pinch0=0;
 const observing = () => state.mode==='observer' && obs.interactive;
@@ -2494,7 +2504,7 @@ $('#tVoice').addEventListener('click', e=>{ voice.on=!voice.on; if(!voice.on) vo
 const clock=new THREE.Clock();
 function loop(){
   requestAnimationFrame(loop);
-  const dt=Math.min(clock.getDelta(), .05)*(hurry && state.walking ? HURRY : 1); time+=dt;
+  const dt=Math.min(clock.getDelta(), .05)*((hurry || hurryBtn) && state.walking ? HURRY : 1); time+=dt;
   runTweens(dt);
   animateFigure(dt);
   updateGhosts(dt);
