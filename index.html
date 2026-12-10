@@ -621,14 +621,66 @@ const sound = {
   }
 };
 const voice = {
-  on:false,
-  speak(text){
-    if(!this.on || !('speechSynthesis' in window)) return;
-    try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.rate=.9; u.pitch=.82;
-      const vs=speechSynthesis.getVoices(); const v=vs.find(v=>/en-GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang)); if(v) u.voice=v;
-      speechSynthesis.speak(u); }catch(e){}
+  on: false,
+  audio: null,
+  controller: null,
+
+  async speak(text) {
+    if (!this.on) return;
+
+    this.stop();
+
+    const controller = new AbortController();
+    this.controller = controller;
+
+    try {
+      const response = await fetch('/api/tts', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ text }),
+        signal: controller.signal
+      });
+
+      if (!response.ok) {
+        throw new Error(await response.text());
+      }
+
+      const blob = await response.blob();
+      if (!this.on || controller.signal.aborted) return;
+
+      const audioURL = URL.createObjectURL(blob);
+      const audio = new Audio(audioURL);
+
+      this.audio = audio;
+
+      audio.onended = () => {
+        URL.revokeObjectURL(audioURL);
+        if (this.audio === audio) this.audio = null;
+      };
+
+      await audio.play();
+
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        console.error('Fish Audio error:', error);
+      }
+    }
   },
-  stop(){ try{ 'speechSynthesis' in window && speechSynthesis.cancel(); }catch(e){} }
+
+  stop() {
+    if (this.controller) {
+      this.controller.abort();
+      this.controller = null;
+    }
+
+    if (this.audio) {
+      this.audio.pause();
+      this.audio.currentTime = 0;
+      this.audio = null;
+    }
+  }
 };
 
 /* =========================================================
