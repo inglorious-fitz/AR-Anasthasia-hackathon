@@ -1,0 +1,18 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "unlived",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8765"],
+      "port": 8765
+    },
+    {
+      "name": "unlived-8772",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8772"],
+      "port": 8772,
+      "autoPort": false
+    }
+  ]
+}
