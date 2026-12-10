@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Route Chart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* UNLIVED · Route Chart
+   A visual-novel style flowchart gallery of every question in the story.
+   One pulsing blue-violet spine; each decision is a node on it. Click a node
+   to fork it into every answer, click again to fold it back. Hover for the full text. */
+:root{
+  color-scheme:dark;
+  --bg:#06040d; --bg2:#0d0920; --ink:#efe9ff; --dim:#a79fc4; --faint:#6f6890;
+  --blue:#4d8dff; --cyan:#62d6ff; --violet:#9b5cff; --purple:#d27bff;
+  --gold:#ffc76a; --glass:rgba(16,12,36,.78); --edge:rgba(140,120,255,.28);
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --mono:'Space Mono',ui-monospace,Menlo,Consolas,monospace;
+  --spine-x:50%;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#06040d;--ink:#efe9ff}}
+:root[data-theme="dark"]{--bg:#06040d;--ink:#efe9ff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--serif);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+
+/* starfield + vignette, purely decorative */
+.sky{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%,rgba(90,70,220,.28),transparent 70%),
+    radial-gradient(ellipse 60% 40% at 50% 110%,rgba(160,70,255,.18),transparent 70%),
+    radial-gradient(1px 1px at 12% 22%,#fff8 50%,transparent 51%),
+    radial-gradient(1px 1px at 78% 14%,#fff6 50%,transparent 51%),
+    radial-gradient(1px 1px at 34% 66%,#fff5 50%,transparent 51%),
+    radial-gradient(1px 1px at 88% 58%,#fff7 50%,transparent 51%),
+    radial-gradient(1px 1px at 56% 88%,#fff5 50%,transparent 51%),
+    radial-gradient(1px 1px at 6% 80%,#fff6 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 66% 38%,#cfc2ff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 24% 44%,#a9d8ff 50%,transparent 51%)}
+.sky::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(180,160,255,.05) 0 1px,transparent 1px 3px)}
+
+/* ---------- header ---------- */
+header{position:relative;z-index:2;text-align:center;padding:56px 16px 18px;max-width:900px;margin:0 auto}
+.archive{font:400 12px/1.4 var(--mono);letter-spacing:.24em;color:var(--cyan);opacity:.85}
+h1{margin:10px 0 6px;font:600 clamp(2.6rem,8vw,5rem)/1 var(--serif);letter-spacing:.08em;
+  background:linear-gradient(90deg,var(--cyan),var(--violet) 55%,var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 22px rgba(130,100,255,.45))}
+.sub{font:italic 500 clamp(1.1rem,2.4vw,1.4rem)/1.35 var(--serif);color:var(--dim);margin:0 auto;max-width:560px}
+.stats{margin:18px 0 0;font:400 12px/1.6 var(--mono);letter-spacing:.14em;color:var(--faint);text-transform:uppercase}
+.stats b{color:var(--ink);font-weight:700}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-top:22px}
+.tbtn{font:700 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;padding:11px 16px;border:1px solid var(--edge);border-radius:2px;color:var(--ink);background:rgba(80,60,200,.10);transition:background .2s,border-color .2s,box-shadow .2s}
+.tbtn:hover,.tbtn:focus-visible{background:rgba(110,80,255,.22);border-color:var(--violet);box-shadow:0 0 18px rgba(130,90,255,.35);outline:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin-top:16px;font:400 11px/1.4 var(--mono);letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.lg-orb{width:12px;height:12px;border-radius:50%;border:2px solid var(--cyan);box-shadow:0 0 8px var(--blue)}
+.lg-dia{width:9px;height:9px;transform:rotate(45deg);border:2px solid var(--purple);box-shadow:0 0 8px var(--violet)}
+.lg-gold{width:12px;height:12px;border-radius:2px;border:2px solid var(--gold);box-shadow:0 0 8px rgba(255,190,90,.6)}
+
+/* ---------- the chart ---------- */
+#chart{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:30px 16px 120px}
+.spine{position:absolute;top:0;bottom:60px;left:var(--spine-x);width:0;pointer-events:none;z-index:0}
+.spine i{position:absolute;top:0;bottom:0;left:-2px;width:4px;border-radius:4px;
+  background:
+    linear-gradient(180deg,transparent 0 40%,rgba(255,255,255,.95) 50%,transparent 60% 100%) 0 0/100% 420px repeat-y,
+    linear-gradient(180deg,var(--blue),var(--violet),var(--cyan),var(--purple),var(--blue)) 0 0/100% 900px repeat-y;
+  animation:flow 6s linear infinite,pulse 2.6s ease-in-out infinite;
+  box-shadow:0 0 10px var(--blue),0 0 26px rgba(155,92,255,.7)}
+.spine i::after{content:"";position:absolute;inset:0 -10px;border-radius:12px;background:linear-gradient(180deg,rgba(77,141,255,.25),rgba(155,92,255,.25));filter:blur(10px);animation:pulse 2.6s ease-in-out infinite reverse}
+@keyframes flow{to{background-position:0 420px,0 900px}}
+@keyframes pulse{0%,100%{opacity:.6;filter:brightness(.85)}50%{opacity:1;filter:brightness(1.35)}}
+
+#nodes{list-style:none;margin:0;padding:0;position:relative;z-index:1}
+.row{display:grid;grid-template-columns:1fr 120px 1fr;align-items:center;margin:0}
+.row + .row{margin-top:42px}
+.row.side + .row,.row + .row.side{margin-top:30px}
+
+/* node orb (major decisions) */
+.node{grid-column:2;justify-self:center;position:relative;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;outline:none;transition:transform .25s}
+.node .orb{position:relative;width:100%;height:100%;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 40%,#1b1442,#0a0718 70%);
+  border:2px solid transparent;
+  background-clip:padding-box;
+  box-shadow:0 0 0 2px rgba(98,214,255,.9),0 0 18px rgba(77,141,255,.7),0 0 38px rgba(155,92,255,.45),inset 0 0 18px rgba(120,90,255,.4);
+  font:600 1.35rem/1 var(--serif);letter-spacing:.04em;color:var(--ink);transition:background .35s,box-shadow .35s}
+.node::before,.node::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(98,214,255,.55);animation:halo 2.6s ease-out infinite;pointer-events:none}
+.node::after{animation-delay:1.3s;border-color:rgba(210,123,255,.55)}
+@keyframes halo{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.45);opacity:0}}
+.node:hover,.node:focus-visible{transform:scale(1.08)}
+.node:focus-visible .orb{box-shadow:0 0 0 2px #fff,0 0 22px var(--cyan),0 0 44px var(--violet)}
+.node[aria-expanded="true"] .orb{background:radial-gradient(circle at 50% 35%,#7c6bff,#4b2bb8 55%,#1d0f52);box-shadow:0 0 0 2px #cfe9ff,0 0 26px rgba(98,214,255,.9),0 0 60px rgba(155,92,255,.8)}
+.node .pm{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:#140f30;border:1px solid var(--edge);display:grid;place-items:center;font:700 13px/1 var(--mono);color:var(--cyan);transition:transform .3s}
+.node[aria-expanded="true"] .pm{transform:rotate(45deg);color:var(--purple)}
+
+/* side events: smaller diamonds */
+.row.side .node{width:38px;height:38px}
+.row.side .node .orb{border-radius:6px;transform:rotate(45deg);font-size:0;box-shadow:0 0 0 2px rgba(210,123,255,.85),0 0 14px rgba(155,92,255,.7),inset 0 0 12px rgba(155,92,255,.35)}
+.row.side .node::before,.row.side .node::after{border-radius:8px;transform:rotate(45deg);inset:-6px;animation-name:halo-d}
+@keyframes halo-d{0%{transform:rotate(45deg) scale(.85);opacity:.9}100%{transform:rotate(45deg) scale(1.5);opacity:0}}
+.row.side .node[aria-expanded="true"] .orb{background:linear-gradient(135deg,#b06bff,#5a2bd0);box-shadow:0 0 0 2px #f1dcff,0 0 22px rgba(210,123,255,.9)}
+.row.side .node .pm{right:-12px;bottom:-12px;width:18px;height:18px;font-size:11px}
+
+/* caps: origin and the end */
+.row.cap .node .orb{font:700 11px/1 var(--mono);letter-spacing:.14em}
+.row.cap .node::before,.row.cap .node::after{border-color:rgba(255,199,106,.4)}
+
+/* label beside the node */
+.label{cursor:pointer;padding:6px 4px;max-width:420px}
+.row.l .label{grid-column:1;grid-row:1;justify-self:end;text-align:right}
+.row.r .label{grid-column:3;grid-row:1;justify-self:start}
+.kicker{font:400 11px/1.4 var(--mono);letter-spacing:.18em;color:var(--cyan);text-transform:uppercase}
+.row.side .kicker{color:var(--purple)}
+.row.cap .kicker{color:var(--gold)}
+.chap{font:600 clamp(1.35rem,2.6vw,1.75rem)/1.15 var(--serif);margin:2px 0 3px;transition:color .2s,text-shadow .2s}
+.row.side .chap{font-size:clamp(1.15rem,2.1vw,1.35rem)}
+.hint{font:italic 500 1rem/1.35 var(--serif);color:var(--dim)}
+.req{display:inline-block;margin-top:5px;font:400 10.5px/1.4 var(--mono);letter-spacing:.08em;color:var(--purple);border:1px dashed rgba(210,123,255,.45);padding:3px 7px;border-radius:2px}
+.label:hover .chap,.row.open .chap{color:#fff;text-shadow:0 0 14px rgba(140,110,255,.8)}
+.age{font:700 12px/1 var(--mono);letter-spacing:.2em;color:var(--faint)}
+.row.l .age{grid-column:3;grid-row:1;justify-self:start;padding-left:6px}
+.row.r .age{grid-column:1;grid-row:1;justify-self:end;padding-right:6px}
+
+/* ---------- branches (expand / collapse) ---------- */
+.branches{grid-column:1/-1;display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.6,0,.2,1)}
+.row.open .branches{grid-template-rows:1fr}
+.br-clip{overflow:hidden;min-height:0}
+.br-inner{position:relative;padding:64px 0 64px}
+.wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;filter:drop-shadow(0 0 4px rgba(98,214,255,.75)) drop-shadow(0 0 10px rgba(155,92,255,.6))}
+.wires .base{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s cubic-bezier(.5,0,.2,1) .15s}
+.row.open .wires .base{stroke-dashoffset:0}
+.wires .spark{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-dasharray:3 22;opacity:0;animation:spark 1.6s linear infinite}
+.row.open .wires .spark{opacity:.85;transition:opacity .4s .9s}
+.wires .mine{stroke:var(--gold)!important}
+@keyframes spark{to{stroke-dashoffset:-25}}
+.wires g{animation:pulse 2.6s ease-in-out infinite}
+
+.qline{display:none;max-width:640px;margin:0 auto 18px;text-align:center;font:italic 500 1.05rem/1.4 var(--serif);color:var(--dim);position:relative}
+.opts{position:relative;display:flex;justify-content:center;align-items:stretch;gap:clamp(14px,3vw,40px);padding:0 8px}
+.opt{position:relative;flex:0 1 260px;padding:16px 16px 14px;border-radius:4px;background:var(--glass);
+  border:1px solid var(--edge);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 0 22px rgba(110,80,255,.10);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);outline:none;cursor:help;
+  opacity:0;transform:translateY(14px) scale(.97);transition:opacity .45s,transform .45s,border-color .2s,box-shadow .2s}
+.row.open .opt{opacity:1;transform:none}
+.row.open .opt:nth-child(2){transition-delay:.08s}
+.row.open .opt:nth-child(3){transition-delay:.16s}
+.row.open .opt:nth-child(4){transition-delay:.24s}
+.opt::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--blue),var(--violet),var(--purple));opacity:.9}
+.opt:hover,.opt:focus-visible{border-color:rgba(160,140,255,.75);box-shadow:0 0 0 1px rgba(160,140,255,.4),0 0 30px rgba(120,90,255,.45),0 10px 30px rgba(0,0,0,.45)}
+.opt .letter{font:700 11px/1 var(--mono);letter-spacing:.18em;color:var(--cyan)}
+.opt .olabel{font:600 1.22rem/1.2 var(--serif);margin:6px 0 4px}
+.opt .glimpse{font:italic 500 .98rem/1.35 var(--serif);color:var(--dim)}
+.opt .leads{margin-top:10px;padding-top:9px;border-top:1px solid rgba(140,120,255,.18);font:400 10.5px/1.5 var(--mono);letter-spacing:.06em;color:var(--faint)}
+.opt .leads b{color:var(--ink);font-weight:400}
+.opt .leads .unl{color:var(--purple)}
+.opt.mine{border-color:rgba(255,199,106,.7);box-shadow:0 0 0 1px rgba(255,199,106,.35),0 0 28px rgba(255,180,80,.25)}
+.opt.mine::before{background:linear-gradient(90deg,#ffdf9e,var(--gold),#ff9f45)}
+.opt .badge{position:absolute;top:-10px;right:10px;font:700 9.5px/1 var(--mono);letter-spacing:.16em;color:#1a1206;background:var(--gold);padding:4px 6px;border-radius:2px;box-shadow:0 0 12px rgba(255,190,90,.6)}
+
+/* ---------- tooltip ---------- */
+#tip{position:fixed;z-index:50;left:0;top:0;max-width:min(380px,calc(100vw - 24px));padding:14px 16px 13px;border-radius:4px;
+  background:#0c091e;border:1px solid rgba(150,130,255,.45);box-shadow:0 0 0 1px rgba(98,214,255,.12),0 0 34px rgba(110,80,255,.35),0 18px 40px rgba(0,0,0,.6);
+  pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
+#tip.show{opacity:1;transform:none}
+#tip .t-k{font:400 10.5px/1.4 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--cyan)}
+#tip .t-h{font:600 1.2rem/1.2 var(--serif);margin:4px 0 6px}
+#tip p{margin:0 0 8px;font:500 1rem/1.42 var(--serif);color:#ddd6f5}
+#tip p:last-child{margin-bottom:0}
+#tip .t-s{font:400 10px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin:10px 0 2px}
+#tip .t-q{font-style:italic;color:var(--purple)}
+#tip .t-gain{color:#a9e4ff}
+#tip .t-cost{color:#f0b5d8}
+
+footer{position:relative;z-index:1;text-align:center;padding:0 16px 48px;font:400 11px/1.6 var(--mono);letter-spacing:.14em;color:var(--faint);text-transform:uppercase}
+footer a{color:var(--cyan);text-decoration:none;border-bottom:1px solid rgba(98,214,255,.35)}
+
+/* ---------- narrow screens: spine moves to the left edge ---------- */
+@media (max-width:760px){
+  :root{--spine-x:52px}
+  #chart{padding:20px 12px 100px}
+  .row{grid-template-columns:80px 1fr}
+  .node{grid-column:1}
+  .row.l .label,.row.r .label{grid-column:2;justify-self:start;text-align:left}
+  .row.l .age,.row.r .age{display:none}
+  .label .age-m{display:inline}
+  .br-inner{padding:18px 0 22px 84px}
+  .opts{flex-direction:column;gap:14px;padding:0}
+  .opt{flex:none}
+}
+.age-m{display:none}
+@media (hover:none){ .qline{display:block} .opt{cursor:default} }
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .wires .base{stroke-dashoffset:0} .row.open .wires .spark{opacity:0}
+}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+
+<header>
+  <div class="archive">UNLIVED · ARCHIVE OF TIMELINES</div>
+  <h1>Route Chart</h1>
+  <p class="sub">Every question he was asked, and every answer he could have given.</p>
+  <div class="stats" id="stats"></div>
+  <div class="toolbar">
+    <button class="tbtn" id="openAll">Expand all</button>
+    <button class="tbtn" id="closeAll">Collapse all</button>
+  </div>
+  <div class="legend">
+    <span><i class="lg-orb"></i>Life decision</span>
+    <span><i class="lg-dia"></i>Consequence · only on some roads</span>
+    <span id="lgMine" hidden><i class="lg-gold"></i>Your road</span>
+  </div>
+</header>
+
+<main id="chart">
+  <div class="spine" aria-hidden="true"><i></i></div>
+  <ol id="nodes"></ol>
+</main>
+
+<footer>Click a node to open its branches · click again to fold them · hover for the full story<br><a href="index.html">Return to the walk</a></footer>
+
+<div id="tip" role="tooltip" aria-hidden="true"></div>
+
+<script src="timelines.js"></script>
+<script>
+{
+/* ---------- story data (copied verbatim from LIFE / SIDE_EVENTS in index.html) ---------- */
+const LIFE = [
+ { age:17, chapter:'The First Compromise', major:true,
+   q:'Two acceptance letters lie on the kitchen table. One is for the thing you love. One is for the thing your family prays you’ll choose. And underneath both, a quieter voice whispers: neither.',
+   options:[
+    { label:'Study what you love — art', glimpse:'a painter with paint under every nail', trait:'bold',
+      narr:'You chose the thing that makes your heart loud. The money will be thin for a long time. But you will never once wonder who you are.',
+      found:'You became the painter. Your first exhibition was in a café with six chairs, and you cried when a stranger bought the smallest canvas.',
+      cost:'Rent was a constant ache. You missed your sister’s wedding because you couldn’t afford the flight, and painted her a gift instead.',
+      quote:'You were poor in everything except a reason to wake up.' },
+    { label:'Study what’s safe — medicine', glimpse:'a doctor with steady, tired hands', trait:'safe',
+      narr:'You chose the safe road, and it was steep anyway. Long nights, borrowed sleep. One day a stranger will live because you were there.',
+      found:'You became a doctor. You held the hands of hundreds of strangers in their worst hour, and some of them still send you cards.',
+      cost:'You stopped drawing in your second year. Sometimes, in the margin of a patient chart, your pen still sketches a bird without asking.',
+      quote:'You saved so many lives that you forgot to live your own.' },
+    { label:'Take neither — go see the world', glimpse:'a wanderer with a passport full of stamps', trait:'free',
+      narr:'You folded both letters into a paper boat and bought a one-way ticket. Your mother didn’t speak to you for a month. The world spoke to you every day.',
+      found:'You slept on rooftops, learned four languages badly and one perfectly, and met strangers who became your family.',
+      cost:'You never had a place that was yours. At thirty you had a thousand friends and nobody who knew your middle name.',
+      quote:'You saw the whole world, and the world never once saw you stay.' }
+   ]},
+ { age:19, chapter:'The Night You Choose', major:false,
+   q:'2:07 a.m. Your best friend is on the phone, voice breaking. They need you — six hours away by train. The exam that decides your scholarship is at nine.',
+   options:[
+    { label:'Get on the night train', glimpse:'a friend who never forgot that night', trait:'heart',
+      narr:'You missed the exam. But years from now, at your lowest, the person you rode through the night for will be the one standing at your door.',
+      found:'You sat with them on a hospital floor until sunrise. They told you, years later, that you were the reason they stayed.',
+      cost:'You failed the exam and lost the scholarship. A whole year went into catching up, and you were bitter about it longer than you admit.',
+      quote:'Some grades are written on paper. Others are written on people.' },
+    { label:'Stay and sit the exam', glimpse:'a perfect score, and a silence', trait:'safe',
+      narr:'You passed with distinction. Your friend said it was fine. It was not fine. Something between you went quiet, and neither of you ever named it.',
+      found:'You aced it. The scholarship opened doors you didn’t even know were there.',
+      cost:'Your friend stopped calling. Ten years later you saw their wedding photos online. You weren’t invited, and you understood why.',
+      quote:'You got the answer right and the question wrong.' }
+   ]},
+ { age:24, chapter:'The Price of Leaving', major:true,
+   q:'An email arrives from across the ocean: the job you have worked your whole life for. Everyone you love lives here.',
+   options:[
+    { label:'Take it. Leave.', glimpse:'a city of strangers that slowly became home', trait:'bold',
+      narr:'You packed your life into two suitcases. The first winter was the loneliest of your life. By the second, the barista at the corner café knew your name.',
+      found:'You built the career people write articles about, and learned you could survive anything alone.',
+      cost:'Your grandmother died while you were on a layover. You heard the news in an airport, holding a coffee you never drank.',
+      quote:'Distance is measured in miles. Absence is measured in funerals.' },
+    { label:'Stay with the people you love', glimpse:'Sunday dinners that never stopped', trait:'heart',
+      narr:'You turned it down. Some nights you open that email just to read it again. But on Sundays the table is full, and your chair is never empty.',
+      found:'You were there for every birthday, every crisis, every ordinary Tuesday. Your nieces think you hung the moon.',
+      cost:'You watched people with half your talent become the names you once dreamed of. You clapped for them, and went home quiet.',
+      quote:'You stayed for everyone, and kept wondering who you would have been if you had gone.' }
+   ]},
+ { age:28, chapter:'The Price of Staying', major:true,
+   q:'Someone you love asks you to build a life together. You love them. You’re just not sure you’re ready to be sure.',
+   options:[
+    { label:'Say yes', glimpse:'a home with two names on the door', trait:'heart',
+      narr:'You said yes before your fear could finish its sentence. It will not always be easy. But you will never again wake up alone in the dark.',
+      found:'You married them under fairy lights in a friend’s backyard. Thirty years later they still make your tea exactly right.',
+      cost:'You gave up the version of you that belonged to no one. Some nights you missed that stranger, then felt guilty for missing them.',
+      quote:'Love is not finding the right person. It is choosing them again every morning.' },
+    { label:'Ask them to wait', glimpse:'a love put on pause', trait:'safe',
+      narr:'You asked for time. They gave it to you — and then they gave their heart to someone else. You wish them well. You mostly mean it.',
+      found:'You took the time you needed and found yourself first. When love came around again, you were finally ready to hold it.',
+      cost:'By the time you were sure, they were gone. You still keep a voicemail from them that you have never deleted.',
+      quote:'“Not yet” is a door that sometimes only opens once.' },
+    { label:'Walk away', glimpse:'freedom, and an empty passenger seat', trait:'free',
+      narr:'You chose freedom. Every room, every decision, every silence became yours alone. Most days, it is enough.',
+      found:'Nothing held you back. You moved cities on a whim and built a life without a single compromise.',
+      cost:'At fifty you realised you had never let anyone close enough to hurt you — or to truly know you.',
+      quote:'You guarded your heart so well that nothing ever reached it.' }
+   ]},
+ { age:35, chapter:'The Cost of Success', major:false,
+   q:'There is an idea that will not leave you alone. Chasing it means betting everything you have saved, and walking out of a safe, steady job.',
+   options:[
+    { label:'Take the leap', glimpse:'a dream with your name on the door', trait:'bold',
+      narr:'You bet on yourself. Some years you will eat noodles for dinner and wonder what you have done. But every failure and every win will be yours.',
+      found:'It nearly broke you, twice. The third time it worked, and you built something that outlived all your doubts.',
+      cost:'Your savings vanished in two years. One night you sat in a parked car for an hour because you couldn’t face going inside.',
+      quote:'The cliff was terrifying. The view from never jumping would have been worse.' },
+    { label:'Stay safe', glimpse:'a steady paycheck and a quiet “what if”', trait:'safe',
+      narr:'You kept the steady job. The bills are always paid. And in a drawer, the notebook full of your idea waits patiently, like an old dog.',
+      found:'Your family never worried about money. You took them on holidays and paid for your parents’ new roof.',
+      cost:'Ten years later someone else built your idea. You saw it on the news and turned the television off.',
+      quote:'Safety is a beautiful house with no windows.' }
+   ]},
+ { age:47, chapter:'The Last Duty', major:true,
+   q:'Your mother is ill. The doctors say months, maybe a year. Your career has never been higher, and the next promotion is yours if you stay.',
+   options:[
+    { label:'Step away and care for her', glimpse:'afternoons by a window, holding her hand', trait:'heart',
+      narr:'You walked away from the corner office to sit beside a hospital bed. She taught you her recipes in those months. You wrote every one of them down.',
+      found:'You had a whole year of mornings with her. She told you who she was before she was your mother.',
+      cost:'Your career never quite recovered. Younger names filled the rooms you had built.',
+      quote:'Nobody at the end of their life wishes for one more day at the office.' },
+    { label:'Keep climbing, send money', glimpse:'a corner office, and a call that came too late', trait:'bold',
+      narr:'You paid for the best doctors and the best room. You called every evening. And one evening you called, and nobody picked up.',
+      found:'You reached the top of your field. Your name is on a building.',
+      cost:'You were in a meeting when she passed. Her last words were a question: whether you were on your way.',
+      quote:'You gave her everything money could buy, except the one thing she asked for.' }
+   ]},
+ { age:63, chapter:'The Open Door', major:true,
+   q:'A message from an old friend you hurt, decades ago. Just three words: “Can we talk?”',
+   options:[
+    { label:'Call them and say sorry', glimpse:'two old friends laughing like teenagers', trait:'heart',
+      narr:'Your voice shook. So did theirs. Forty years of silence fell apart in four minutes, and you laughed as if no time had passed at all.',
+      found:'You met for coffee, then every week. The last years of your life had an old friend in them, and that changed everything.',
+      cost:'Saying sorry meant admitting you had been wrong for forty years. Your pride took a long time to forgive you.',
+      quote:'It is never too late to say it. It is only too late when one of you is gone.' },
+    { label:'Let the past stay buried', glimpse:'an unopened message, forever', trait:'safe',
+      narr:'You let the message sit. The next spring you learned they had passed. Their family said they kept a photo of the two of you on their desk.',
+      found:'You kept your peace, your version of the story, and your pride.',
+      cost:'They died the next spring. You sat with the unopened message for a long, long time.',
+      quote:'Silence feels safe, until it becomes permanent.' }
+   ]}
+];
+const SIDE_EVENTS = [
+  {id:'first-studio', age:18, chapter:'Your Sister’s Future', requires:{choice:{chapter:0, value:0}}, q:'Your family asks you to abandon art for one year and take a paying job. The money would prevent your sister from leaving school. What do you do?', options:[
+    {label:'Take the job and keep painting at night', glimpse:'a life divided between duty and the canvas', narr:'You took the job. It saved your sister’s place, but the years afterward were built around a promise that nobody else remembered making.'},
+    {label:'Refuse and protect the life you chose', glimpse:'a door closed on the family table', narr:'You protected the work. Your sister stayed angry for years, and success never completely paid for that silence.'}
+  ]},
+  {id:'first-clinic', age:18, chapter:'The Signature', requires:{choice:{chapter:0, value:1}}, q:'A senior doctor asks you to sign off on a mistake made by someone powerful. Reporting it could end your training. What do you do?', options:[
+    {label:'Report it', glimpse:'a career nearly ended before it began', narr:'You reported it. You lost the placement, but years later people trusted your name because of the choice you made when nobody was watching.'},
+    {label:'Sign and stay quiet', glimpse:'a clean record with a mark beneath it', narr:'You stayed. The patient recovered, but the knowledge that you had protected your future stayed with you longer than the promotion did.'}
+  ]},
+  {id:'friend-promise', age:22, chapter:'The Shared Risk', requires:{choice:{chapter:1, value:0}}, q:'Your friend has rebuilt their life and asks you to join a risky venture. It could make both of you independent, or leave you both broke. What do you say?', options:[
+    {label:'Risk it together', glimpse:'two names on an uncertain lease', narr:'You risked your savings on the friendship. It failed first, then taught you both how to build something without pretending it was safe.'},
+    {label:'Keep the friendship separate from money', glimpse:'love protected from the ledger', narr:'You protected the friendship from the business. It survived, but a part of you always wondered what the two of you might have made.'}
+  ]},
+  {id:'friend-gallery', age:39, chapter:'The Gallery Offer', requires:{choice:{chapter:1, value:0}, side:{id:'friend-promise', value:0}}, q:'Twenty years later, your friend offers you a place in their new art gallery. The gallery is struggling and your own career is stable. What do you do?', options:[
+    {label:'Leave my job and save it with them', glimpse:'a second beginning built on an old promise', narr:'You kept the promise in the most expensive way possible. The gallery survived, and your life changed direction because you chose a person over a safe title.'},
+    {label:'Invest money, but keep my own life', glimpse:'help offered without surrendering the road', narr:'You helped without disappearing into their dream. The friendship survived the boundary, though neither of you got exactly what you once imagined.'}
+  ]},
+  {id:'ocean-return', age:26, chapter:'The Family Business', requires:{choice:{chapter:2, value:0}}, q:'Your family asks you to return permanently to run the small business that supported you growing up. The offer abroad has just become permanent. What do you choose?', options:[
+    {label:'Return and take responsibility', glimpse:'a future exchanged for a family name', narr:'You returned. The business survived, and so did the family, but sometimes you caught yourself measuring the life you saved against the life you left.'},
+    {label:'Stay abroad and send what I can', glimpse:'love carried across an ocean', narr:'You stayed. Money solved some problems; distance became the one it could not.'}
+  ]},
+  {id:'shared-home', age:31, chapter:'Two Careers, One Home', requires:{choice:{chapter:3, value:0}}, q:'Your partner is offered a life-changing job in another country. Your own work is finally becoming successful. Whose opportunity do you choose?', options:[
+    {label:'Follow them and start again', glimpse:'love carried into an unfamiliar city', narr:'You followed. The relationship deepened, but the version of your career that might have existed there became one of your private ghosts.'},
+    {label:'Ask them to stay for my chance', glimpse:'a love tested by the shape of ambition', narr:'They stayed. You became successful, and years later you had to ask whether success was worth making someone else smaller.'}
+  ]},
+  {id:'idea-debt', age:39, chapter:'The Investor’s Price', requires:{choice:{chapter:4, value:0}}, q:'An investor offers enough money to make the idea enormous, but wants you to remove the people who helped you begin. What do you do?', options:[
+    {label:'Take the deal and pay everyone out', glimpse:'success with fewer chairs around the table', narr:'You took the deal. The company grew, and every celebration had one fewer person who remembered the beginning.'},
+    {label:'Refuse and stay small together', glimpse:'a slower life with the first names still there', narr:'You refused. The idea stayed smaller, but the people who built it with you still recognised the life it became.'}
+  ]},
+  {id:'mother-recipe', age:52, chapter:'The House She Left', requires:{choice:{chapter:5, value:0}}, q:'After your mother dies, you discover she left her house to you and your estranged sibling together. Selling it would solve your debts. Keeping it would force a conversation. What do you do?', options:[
+    {label:'Sell it and divide everything fairly', glimpse:'an ending made clean by paperwork', narr:'You sold the house. Nobody could accuse you of cheating, but fairness did not feel the same as forgiveness.'},
+    {label:'Keep it and try to repair the family', glimpse:'old rooms opened to an old wound', narr:'You kept the house long enough for the family to speak honestly. The repair was incomplete, but it was real.'}
+  ]},
+  {id:'last-chair', age:58, chapter:'The Guardian’s Choice', requires:{choice:{chapter:1, value:0}}, q:'The friend you once took the night train for asks you to become the legal guardian of their child. You are older, tired, and the child has other relatives. What do you decide?', options:[
+    {label:'Say yes and rearrange my life', glimpse:'an unexpected final responsibility', narr:'You said yes. Your last chapter became difficult and noisy and full of a love you had not planned for.'},
+    {label:'Say no, but remain present', glimpse:'care with a boundary around it', narr:'You said no to guardianship and yes to being there. It was not the heroic answer, but it was an honest one.'}
+  ]}
+];
+const NARR = window.UNLIVED_NARRATIVE || {options:[], headline:[]};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+const LETTERS = 'ABCD';
+const pad = n => String(n).padStart(2,'0');
+const shortOf = (k,i) => NARR.options?.[k]?.[i]?.short || LIFE[k].options[i].label;
+const sideById = id => SIDE_EVENTS.find(e => e.id === id);
+
+/* the player's own road, saved by the walk (same origin only) */
+let journey = null;
+try{ journey = JSON.parse(localStorage.getItem('unlived.journey.v1') || 'null'); }catch(e){}
+const myChoice = k => Array.isArray(journey?.choices) ? journey.choices[k] : undefined;
+const mySide = id => journey?.side?.[id];
+
+/* ---------- one ordered list of every question, by age ---------- */
+const reqText = req => {
+  const parts = [];
+  if(req?.choice) parts.push(`${LIFE[req.choice.chapter].chapter} → ${shortOf(req.choice.chapter, req.choice.value)}`);
+  if(req?.side){ const s = sideById(req.side.id); parts.push(`${s.chapter} → ${s.options[req.side.value].label}`); }
+  return parts;
+};
+const nextMajorAfter = age => LIFE.findIndex(L => L.age > age);
+
+const items = [];
+items.push({kind:'cap', id:'origin', mark:'START', kicker:'Origin', chap:'The Kitchen Table', hint:'Two envelopes, every life still folded inside.',
+  tip:{k:'Origin · age 17', h:'Before the first choice', body:[NARR.origin || '']}});
+
+LIFE.forEach((L,k) => items.push({kind:'major', k, age:L.age, q:L}));
+SIDE_EVENTS.forEach(e => items.push({kind:'side', age:e.age, q:e}));
+items.sort((a,b) => (a.kind==='cap'?-1:0) - (b.kind==='cap'?-1:0) || (a.age??0)-(b.age??0) || (a.kind==='major'?-1:1));
+
+const endings = (NARR.headline || []).map(h => ({
+  label: h.text,
+  when: Object.entries(h.when).map(([k,v]) => `${LIFE[k].chapter} → ${shortOf(+k,v)}`)
+}));
+const totalLives = LIFE.reduce((n,L) => n*L.options.length, 1);
+items.push({kind:'cap', id:'end', mark:'END', kicker:'The Throne', chap:`${totalLives} lives, four endings`, hint:'Where every road arrives.',
+  tip:{k:'The end of every road', h:'The throne at the edge of the dark', body:[`${LIFE.length} decisions multiply into ${totalLives} different lives. Each one folds into one of ${endings.length} final headlines.`]},
+  endings});
+
+$('#stats').innerHTML = `<b>${LIFE.length}</b> decisions · <b>${SIDE_EVENTS.length}</b> consequences · <b>${totalLives}</b> possible lives`;
+
+/* ---------- tooltip content registry ---------- */
+const TIPS = new Map(); let tipSeq = 0;
+const regTip = html => { const id = 't'+(tipSeq++); TIPS.set(id, html); return id; };
+const tipHTML = ({k,h,body=[],sections=[]}) =>
+  `<div class="t-k">${esc(k)}</div><div class="t-h">${esc(h)}</div>` +
+  body.map(p => `<p>${esc(p)}</p>`).join('') +
+  sections.filter(s => s.text).map(s => `<div class="t-s">${esc(s.title)}</div><p class="${s.cls||''}">${esc(s.text)}</p>`).join('');
+
+/* ---------- build rows ---------- */
+const list = $('#nodes');
+let majorN = 0, sideN = 0, side = 0;
+
+items.forEach((it, idx) => {
+  const li = document.createElement('li');
+  const dir = (side++ % 2) ? 'l' : 'r';
+  li.className = `row ${it.kind} ${dir}`;
+  const brId = 'br'+idx;
+  let mark, kicker, chap, hint, ageTxt = it.age != null ? `AGE ${it.age}` : '', reqHTML = '', nodeTip, opts = [], qline = '';
+
+  if(it.kind === 'major'){
+    const L = it.q, k = it.k;
+    mark = ROMAN[majorN]; majorN++;
+    kicker = `Decision ${pad(majorN)}`;
+    chap = L.chapter; hint = `${L.options.length} roads fork here`;
+    qline = L.q;
+    nodeTip = regTip(tipHTML({k:`Decision ${pad(majorN)} · age ${L.age}`, h:L.chapter, body:[L.q],
+      sections:[{title:'Roads', text:L.options.map((o,i)=>`${LETTERS[i]}. ${o.label}`).join('   ')}]}));
+    const nextK = k+1 < LIFE.length ? k+1 : -1;
+    opts = L.options.map((o,i) => {
+      const unlocks = SIDE_EVENTS.filter(e => e.requires?.choice && e.requires.choice.chapter===k && e.requires.choice.value===i && !e.requires.side);
+      const fut = NARR.options?.[k]?.[i]?.future;
+      return {
+        letter:LETTERS[i], label:o.label, glimpse:o.glimpse, mine: myChoice(k)===i,
+        leads: nextK>=0 ? `Leads to <b>${esc(LIFE[nextK].chapter)}</b> · age ${LIFE[nextK].age}` : `Leads to <b>the throne</b>`,
+        unlocks: unlocks.map(e => e.chapter),
+        tip: regTip(tipHTML({k:`${L.chapter} · road ${LETTERS[i]}`, h:o.label, body:[o.narr],
+          sections:[{title:'What you found', text:o.found, cls:'t-gain'},{title:'What it cost', text:o.cost, cls:'t-cost'},
+                    {title:'The future it opens', text:fut},{title:'', text:o.quote ? `“${o.quote.replace(/^“|”$/g,'')}”` : '', cls:'t-q'}]}))
+      };
+    });
+  }
+  else if(it.kind === 'side'){
+    const e = it.q; sideN++;
+    mark = '◆';
+    kicker = `Consequence ${pad(sideN)}`;
+    chap = e.chapter; hint = '';
+    const reqs = reqText(e.requires);
+    reqHTML = `<span class="req">only if: ${esc(reqs.join(' + '))}</span>`;
+    qline = e.q;
+    nodeTip = regTip(tipHTML({k:`Consequence · age ${e.age}`, h:e.chapter, body:[e.q],
+      sections:[{title:'Appears only if', text:reqs.join('  +  ')}]}));
+    const nk = nextMajorAfter(e.age);
+    opts = e.options.map((o,i) => {
+      const unlocks = SIDE_EVENTS.filter(x => x.requires?.side && x.requires.side.id===e.id && x.requires.side.value===i);
+      return {
+        letter:LETTERS[i], label:o.label, glimpse:o.glimpse, mine: mySide(e.id)===i,
+        leads: nk>=0 ? `Returns to the road · <b>${esc(LIFE[nk].chapter)}</b>` : 'Returns to the road',
+        unlocks: unlocks.map(x => x.chapter),
+        tip: regTip(tipHTML({k:`${e.chapter} · road ${LETTERS[i]}`, h:o.label, body:[o.narr], sections:[{title:'Glimpse', text:o.glimpse}]}))
+      };
+    });
+  }
+  else { // caps
+    mark = it.mark; kicker = it.kicker; chap = it.chap; hint = it.hint;
+    nodeTip = regTip(tipHTML(it.tip));
+    if(it.endings){
+      opts = it.endings.map((en,i) => ({
+        letter:`ENDING ${i+1}`, label:en.label, glimpse:`${Math.round(totalLives/it.endings.length)} lives end this way`,
+        leads:en.when.map(esc).join('<br>'), unlocks:[],
+        tip: regTip(tipHTML({k:`Ending ${i+1}`, h:en.label, body:['Every timeline that makes these two choices, whatever else happens, closes with this line.'],
+          sections:[{title:'Reached when', text:en.when.join('  ·  ')}]}))
+      }));
+      // which ending is yours?
+      if(Array.isArray(journey?.choices)){
+        (NARR.headline||[]).forEach((h,i) => { if(Object.entries(h.when).every(([k,v]) => journey.choices[k]===v)) opts[i].mine = true; });
+      }
+    }
+  }
+
+  const hasOpts = opts.length > 0;
+  li.innerHTML = `
+    <button class="node" type="button" data-tip="${nodeTip}" ${hasOpts ? `aria-expanded="false" aria-controls="${brId}"` : 'aria-disabled="true"'} aria-label="${esc(chap)}${hasOpts?': show all choices':''}">
+      <span class="orb"><span>${esc(mark)}</span></span>${hasOpts ? '<span class="pm" aria-hidden="true">+</span>' : ''}
+    </button>
+    <div class="label" data-tip="${nodeTip}">
+      <div class="kicker">${esc(kicker)}<span class="age-m">${ageTxt ? ' · '+ageTxt : ''}</span></div>
+      <div class="chap">${esc(chap)}</div>
+      ${hint ? `<div class="hint">${esc(hint)}</div>` : ''}${reqHTML}
+    </div>
+    <div class="age">${ageTxt}</div>
+    ${hasOpts ? `
+    <div class="branches" id="${brId}">
+      <div class="br-clip"><div class="br-inner">
+        <svg class="wires" aria-hidden="true"></svg>
+        ${qline ? `<p class="qline">${esc(qline)}</p>` : ''}
+        <div class="opts">
+          ${opts.map(o => `
+          <div class="opt${o.mine?' mine':''}" tabindex="0" data-tip="${o.tip}">
+            ${o.mine ? '<span class="badge">✦ YOUR ROAD</span>' : ''}
+            <div class="letter">${esc(o.letter.length===1 ? 'ROAD '+o.letter : o.letter)}</div>
+            <div class="olabel">${esc(o.label)}</div>
+            <div class="glimpse">${esc(o.glimpse)}</div>
+            <div class="leads">${o.leads}${o.unlocks.length ? `<br><span class="unl">◆ Unlocks ${esc(o.unlocks.join(', '))}</span>` : ''}</div>
+          </div>`).join('')}
+        </div>
+      </div></div>
+    </div>` : ''}`;
+  list.appendChild(li);
+});
+
+$('#lgMine').hidden = !document.querySelector('.opt.mine');
+
+/* ---------- wires: fork out of the node, merge back into the spine ---------- */
+const SVGNS = 'http://www.w3.org/2000/svg';
+let gradSeq = 0;
+function drawWires(row){
+  const inner = row.querySelector('.br-inner'); if(!inner) return;
+  const svg = inner.querySelector('.wires');
+  const r = inner.getBoundingClientRect();
+  const W = r.width, H = r.height;
+  const spine = document.querySelector('.spine').getBoundingClientRect();
+  const sx = spine.left - r.left;
+  const narrow = matchMedia('(max-width:760px)').matches;
+  const cards = [...inner.querySelectorAll('.opt')];
+  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const gid = 'g'+(gradSeq++);
+  let out = `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="${H}">
+    <stop offset="0" stop-color="#62d6ff"/><stop offset=".45" stop-color="#4d8dff"/><stop offset=".75" stop-color="#9b5cff"/><stop offset="1" stop-color="#d27bff"/></linearGradient></defs><g>`;
+  const path = (d, mine) => `<path class="base${mine?' mine':''}" pathLength="1" stroke="url(#${gid})" d="${d}"/><path class="spark" d="${d}"/>`;
+  cards.forEach(c => {
+    const cr = c.getBoundingClientRect(), mine = c.classList.contains('mine');
+    if(narrow){
+      const x = cr.left - r.left, y = cr.top + Math.min(36, cr.height/2) - r.top;
+      out += path(`M${sx} ${Math.max(0,y-60)} C${sx} ${y-14} ${sx+12} ${y} ${sx+34} ${y} L${x} ${y}`, mine);
+    } else {
+      const x = cr.left + cr.width/2 - r.left, yt = cr.top - r.top, yb = cr.bottom - r.top;
+      out += path(`M${sx} 0 C${sx} ${yt*.62} ${x} ${yt*.38} ${x} ${yt}`, mine);
+      out += path(`M${x} ${yb} C${x} ${yb+(H-yb)*.62} ${sx} ${H-(H-yb)*.62} ${sx} ${H}`, mine);
+    }
+  });
+  svg.innerHTML = out + '</g>';
+}
+const redrawOpen = () => document.querySelectorAll('.row.open').forEach(drawWires);
+
+/* ---------- expand / collapse ---------- */
+function setOpen(row, open){
+  const btn = row.querySelector('.node[aria-controls]'); if(!btn) return;
+  if(open){ drawWires(row); void row.offsetWidth; }
+  row.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', String(open));
+  btn.querySelector('.pm').textContent = '+';
+  row.querySelector('.branches').inert = !open;
+}
+document.querySelectorAll('.branches').forEach(b => b.inert = true);
+list.addEventListener('click', e => {
+  const hit = e.target.closest('.node,.label'); if(!hit) return;
+  const row = hit.closest('.row');
+  if(!row.querySelector('.node[aria-controls]')) return;
+  setOpen(row, !row.classList.contains('open'));
+  hideTip();
+});
+$('#openAll').onclick = () => document.querySelectorAll('.row').forEach(r => setOpen(r, true));
+$('#closeAll').onclick = () => document.querySelectorAll('.row').forEach(r => setOpen(r, false));
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(redrawOpen, 80); });
+document.fonts?.ready.then(redrawOpen);
+
+/* ---------- tooltip ---------- */
+const tip = $('#tip'); let tipFor = null;
+function showTip(el, x, y){
+  const html = TIPS.get(el.dataset.tip); if(!html) return;
+  if(tipFor !== el){ tip.innerHTML = html; tipFor = el; }
+  tip.classList.add('show'); tip.setAttribute('aria-hidden','false');
+  placeTip(x, y);
+}
+function placeTip(x, y){
+  const w = tip.offsetWidth, h = tip.offsetHeight, m = 12;
+  let left = x + 18, top = y + 18;
+  if(left + w > innerWidth - m) left = x - w - 18;
+  if(top + h > innerHeight - m) top = y - h - 18;
+  tip.style.left = Math.max(m, Math.min(left, innerWidth - w - m)) + 'px';
+  tip.style.top = Math.max(m, Math.min(top, innerHeight - h - m)) + 'px';
+}
+function hideTip(){ tip.classList.remove('show'); tip.setAttribute('aria-hidden','true'); tipFor = null; }
+document.addEventListener('pointerover', e => {
+  if(e.pointerType === 'touch') return;
+  const el = e.target.closest('[data-tip]');
+  if(el) showTip(el, e.clientX, e.clientY); else if(tipFor) hideTip();
+});
+document.addEventListener('pointermove', e => { if(tipFor && e.pointerType !== 'touch') placeTip(e.clientX, e.clientY); });
+document.addEventListener('focusin', e => {
+  const el = e.target.closest('[data-tip]'); if(!el) return;
+  const r = el.getBoundingClientRect(); showTip(el, r.right - 10, r.top + 10);
+});
+document.addEventListener('focusout', hideTip);
+addEventListener('scroll', () => { if(tipFor && !tipFor.matches(':hover')) hideTip(); }, {passive:true});
+document.addEventListener('keydown', e => { if(e.key === 'Escape') hideTip(); });
+}
+</script>
+</body>
+</html>

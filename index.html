@@ -171,6 +171,7 @@ body.invite #ohint{pointer-events:none}
 .rb::after{content:attr(aria-label);position:absolute;left:calc(100% + 10px);top:50%;transform:translate(-4px,-50%);white-space:nowrap;padding:6px 9px;background:rgba(3,5,12,.9);border:1px solid var(--o-line);border-radius:2px;font:13px/1 var(--mono);color:var(--ink);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .rb:hover::after,.rb:focus-visible::after{opacity:1;transform:translate(0,-50%)}
 .rb.sep{margin-top:10px}
+a.rb{text-decoration:none}
 #ohint{position:fixed;right:max(16px,2.4vw);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:11;font:13px/1.3 var(--mono);color:rgba(190,200,225,.7);text-align:right;white-space:nowrap}
 @media (max-width:1180px){#ohint{display:none}}
 body.rp #ohint{opacity:0}
@@ -264,10 +265,11 @@ body.zoomed .tlbl.age{opacity:0}
   #qpanel{padding:18px 18px 14px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
   .qhint{display:none}
   #counter{display:none}
-  #rail{top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);display:flex;gap:5px}
-  .rb{width:38px;height:38px}
+  #rail{top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);display:flex;gap:3px}
+  .rb{width:32px;height:32px}
+  .rb svg{width:16px;height:16px}
   .rb::after{display:none}
-  .rb.sep{margin-top:0;margin-left:6px}
+  .rb.sep{margin-top:0;margin-left:5px}
   #legend{bottom:calc(58px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);max-width:none;display:flex;gap:12px;padding:6px 10px;white-space:nowrap;background:rgba(3,5,12,.6)}
   #legend .lt,#legend b,#lived{display:none}
   #legend .lg .st{display:inline;color:#aeb8cf}
@@ -346,6 +348,7 @@ body.zoomed .tlbl.age{opacity:0}
   <button class="rb" data-act="chair" aria-label="Return to the observer"><svg viewBox="0 0 24 24"><path d="M7 3h10v9H7zM5 12h14M7 12v9M17 12v9M7 17h10"/></svg></button>
   <button class="rb" data-act="explore" aria-label="Explore the whole tree"><svg viewBox="0 0 24 24"><path d="M12 22v-8M12 14 6.5 9M12 14l5.5-5M6.5 9 3.5 7M6.5 9V4.5M17.5 9l3-2M17.5 9V4.5M12 14V6"/></svg></button>
   <button class="rb" data-act="map" aria-label="Show the 3D decision tree"><svg viewBox="0 0 24 24"><path d="M12 21V4M12 8 5 4M12 8l7-4M5 4v5M19 4v5M5 9H3v6h4M19 9h2v6h-4"/><circle cx="12" cy="3" r="1.5"/><circle cx="5" cy="16" r="1.5"/><circle cx="19" cy="16" r="1.5"/></svg></button>
+  <a class="rb" data-act="chart" href="tree.html" aria-label="Open the route chart of every choice"><svg viewBox="0 0 24 24"><path d="M7 3v18M7 12h4l4-4h2M11 12l4 4h2"/><circle cx="7" cy="5" r="1.6"/><circle cx="7" cy="19" r="1.6"/><circle cx="19" cy="8" r="1.6"/><circle cx="19" cy="16" r="1.6"/></svg></a>
   <button class="rb" data-act="lived" aria-label="Return to the life he lived"><svg viewBox="0 0 24 24"><path d="M12 3l7 9-7 9-7-9z"/><path d="M12 8l3.2 4-3.2 4-3.2-4z"/></svg></button>
   <button class="rb" data-act="reset" aria-label="Reset exploration"><svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4h4"/></svg></button>
   <button class="rb sep" data-act="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5 16 16M11 8v6M8 11h6"/></svg></button>
