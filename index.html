@@ -71,8 +71,11 @@ h1::after{color:#ff5fa8;opacity:.45;mix-blend-mode:screen;animation:gl2 4s infin
 .brand span{font-size:13px;opacity:.7}
 #lifebar{position:relative;max-width:620px;width:100%;justify-self:center;padding-top:6px}
 #lifebar .track{position:absolute;left:8px;right:8px;top:12px;height:1px;background:var(--line)}
-#lifebar .fill{height:100%;width:0;background:var(--amber);box-shadow:0 0 10px var(--amber);transition:width 1.4s ease}
-#ages{display:flex;justify-content:space-between;list-style:none;margin:0;padding:0;position:relative}
+#lifebar .fill{height:100%;width:0;background:var(--amber);box-shadow:0 0 10px var(--amber);transition:width .08s linear}
+#ageReadout{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font:13px/1 var(--mono);color:var(--dim)}
+#ageNow{color:var(--amber-hi);font-size:16px;text-shadow:0 0 10px rgba(255,190,100,.5)}
+#ageNow::after{content:' years';font-size:11px;color:var(--dim);margin-left:4px}
+#ages{display:none;justify-content:space-between;list-style:none;margin:0;padding:0;position:relative}
 #ages li{display:grid;justify-items:center;gap:7px;font-size:13px;color:var(--dim)}
 #ages li i{width:13px;height:13px;border-radius:50%;border:1px solid var(--line);background:var(--bg);transition:all .5s}
 #ages li.done i{background:var(--amber);border-color:var(--amber);box-shadow:0 0 10px var(--amber)}
@@ -173,6 +176,18 @@ body.rp #ohint{opacity:0}
 /* timeline information panel */
 #tpanel{right:max(16px,2vw);top:calc(84px + env(safe-area-inset-top,0px));width:min(430px,36vw);max-height:calc(100vh - 104px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain;padding:16px 22px 22px;background:rgba(4,7,16,.64);border-color:var(--o-line);opacity:0;transform:translateX(26px);visibility:hidden;pointer-events:none;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1),visibility 0s .6s;scrollbar-width:thin;scrollbar-color:rgba(160,188,255,.3) transparent}
 #tpanel.show{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1),visibility 0s}
+#tpanel .map-node{margin:12px 0 12px 8px;border-left:1px solid rgba(255,220,171,.35);padding-left:12px}
+#tpanel .map-node-head{display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 12px;background:rgba(255,220,171,.08);border:1px solid rgba(255,220,171,.38);color:var(--o-gold-hi);text-align:left;font:700 13px/1.3 var(--mono);cursor:pointer}
+#tpanel .map-node-head.open{background:rgba(255,220,171,.16);box-shadow:0 0 18px rgba(255,210,150,.12)}
+#tpanel .map-age{letter-spacing:.03em}
+#tpanel .map-plus{font-size:18px;line-height:12px}
+#tpanel .map-node-body{padding:4px 0 8px 12px}
+#tpanel .map-requires{margin:5px 0;color:var(--o-gold);font:11px/1.35 var(--mono)}
+#tpanel .map-option{display:flex;justify-content:space-between;align-items:center;width:100%;margin:7px 0;padding:9px 10px;background:rgba(255,255,255,.035);border:1px solid var(--o-line);color:var(--ink);text-align:left;font:13px/1.35 var(--mono);cursor:pointer}
+#tpanel .map-option:hover,#tpanel .map-option.open{border-color:var(--o-gold);background:rgba(255,220,171,.12)}
+#tpanel .map-option b{color:var(--ink)}
+#tpanel .map-arrow{color:var(--o-gold);font-size:17px}
+#tpanel .map-consequence{margin:-4px 0 8px;padding:8px 10px;background:rgba(4,7,16,.55);border-left:2px solid var(--o-gold);color:#c8d0e2;font:13px/1.4 var(--serif)}
 #tpanel::before,#tpanel::after{border-color:var(--tc,var(--o-gold))}
 #tpanel .in{animation:tpIn .45s ease both}
 @keyframes tpIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -301,7 +316,7 @@ body.zoomed .tlbl.age{opacity:0}
 
 <header id="hud">
   <div class="brand"><b>UNLIVED</b><span>Timeline monitor</span></div>
-  <div id="lifebar"><div class="track"><div class="fill" id="fill"></div></div><ol id="ages"></ol></div>
+  <div id="lifebar"><div class="track"><div class="fill" id="fill"></div></div><div id="ageReadout"><span id="ageNow">17</span><span id="ageEnd">63</span></div><ol id="ages" aria-hidden="true"></ol></div>
   <div class="toggles">
     <button class="tg" id="tSound" aria-pressed="true">Sound on</button>
     <button class="tg" id="tVoice" aria-pressed="false">Voice off</button>
@@ -338,6 +353,7 @@ body.zoomed .tlbl.age{opacity:0}
 <nav id="rail" class="ui-o" aria-label="Observer controls">
   <button class="rb" data-act="chair" aria-label="Return to the observer"><svg viewBox="0 0 24 24"><path d="M7 3h10v9H7zM5 12h14M7 12v9M17 12v9M7 17h10"/></svg></button>
   <button class="rb" data-act="explore" aria-label="Explore the whole tree"><svg viewBox="0 0 24 24"><path d="M12 22v-8M12 14 6.5 9M12 14l5.5-5M6.5 9 3.5 7M6.5 9V4.5M17.5 9l3-2M17.5 9V4.5M12 14V6"/></svg></button>
+  <button class="rb" data-act="map" aria-label="Show the 3D decision tree"><svg viewBox="0 0 24 24"><path d="M12 21V4M12 8 5 4M12 8l7-4M5 4v5M19 4v5M5 9H3v6h4M19 9h2v6h-4"/><circle cx="12" cy="3" r="1.5"/><circle cx="5" cy="16" r="1.5"/><circle cx="19" cy="16" r="1.5"/></svg></button>
   <button class="rb" data-act="lived" aria-label="Return to the life he lived"><svg viewBox="0 0 24 24"><path d="M12 3l7 9-7 9-7-9z"/><path d="M12 8l3.2 4-3.2 4-3.2-4z"/></svg></button>
   <button class="rb" data-act="reset" aria-label="Reset exploration"><svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4h4"/></svg></button>
   <button class="rb sep" data-act="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5 16 16M11 8v6M8 11h6"/></svg></button>
@@ -359,7 +375,7 @@ window.__unlivedT = setTimeout(function(){ if(!window.__unlivedReady){ var f=doc
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
-<script src="story/timelines.js"></script>
+<script src="timelines.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/renderers/CSS2DRenderer.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/libs/fflate.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/FBXLoader.js"></script>
@@ -484,6 +500,148 @@ const EPITHET = {
   safe:{ name:'The careful keeper', quote:'You kept everyone safe. At the end, you are allowed to wonder what you were keeping them safe from.' },
   free:{ name:'The unbound', quote:'You belonged to no one, so the whole sky was yours — and so was the silence.' }
 };
+
+/* Extra questions live inside chapters rather than becoming new tree levels.
+   Their answers are remembered for the finale, while the chapter's first
+   question still determines the visible 3D branch. */
+const CHAPTER_QUESTIONS = [
+  [
+    { id:'first-room', q:'Before you leave home, you find one empty room and one hour to yourself. What do you put in it?', options:[
+      {label:'A desk and a blank notebook', tag:'maker', line:'You have always needed somewhere to make things.'},
+      {label:'A bed for whoever needs it', tag:'keeper', line:'Even your private spaces seem to leave room for someone else.'},
+      {label:'Nothing. Let it stay open', tag:'seeker', line:'You are wary of filling a life before you have lived it.'}
+    ]},
+    { id:'first-loss', requires:{answer:2}, q:'The first difficult week arrives. Who do you call?', options:[
+      {label:'The person who knows the old me', tag:'rooted', line:'When the new world became too loud, you reached for home.'},
+      {label:'Nobody. I will figure it out', tag:'solitary', line:'You learned early to make a shelter out of your own resolve.'}
+    ]}
+  ],
+  [
+    { id:'night-train-after', q:'After that night, your friend asks what you really want from life. What do you admit?', options:[
+      {label:'To matter to someone', tag:'devoted', line:'Being needed never frightened you as much as being forgotten.'},
+      {label:'To be free of expectations', tag:'independent', line:'You wanted a life no one else could grade.'}
+    ]},
+    { id:'old-grudge', requires:{answer:0}, q:'Months later, your friend offers to repay the sacrifice. What do you say?', options:[
+      {label:'Just be there when I need you', tag:'reciprocal', line:'For you, love is a promise that travels both ways.'},
+      {label:'You do not owe me anything', tag:'generous', line:'You gave freely, even when part of you wanted to be remembered.'}
+    ]},
+    { id:'quiet-proof', requires:{answer:1}, q:'The scholarship works out. Which proof do you keep?', options:[
+      {label:'The letter with the result', tag:'driven', line:'You kept the evidence that effort can change a life.'},
+      {label:'The unanswered message from your friend', tag:'regretful', line:'Success never completely drowned out the silence behind it.'}
+    ]}
+  ],
+  [
+    { id:'ocean-room', q:'In the new city, what do you miss first?', options:[
+      {label:'Being known without explaining myself', tag:'belonging', line:'Achievement was not the same thing as belonging.'},
+      {label:'The chance to become someone new', tag:'reinventing', line:'Distance gave you permission to rewrite your name.'}
+    ]},
+    { id:'ocean-guest', requires:{answer:0}, q:'Someone back home asks you to return for a while. What do you do?', options:[
+      {label:'Book the flight immediately', tag:'loyal', line:'Your ambition could never make home irrelevant.'},
+      {label:'Send money and stay', tag:'pragmatic', line:'You learned to express love through what you could provide.'}
+    ]},
+    { id:'ocean-letter', requires:{answer:1}, q:'You write a letter to the person you were before leaving. Which sentence survives?', options:[
+      {label:'I am becoming brave', tag:'brave', line:'You were not fearless; you were simply moving while afraid.'},
+      {label:'I hope I can still come back', tag:'anchored', line:'Even reinvention left a thread tied to the old shore.'}
+    ]}
+  ],
+  [
+    { id:'love-fear', q:'Before answering, you ask yourself what commitment costs. What is the honest answer?', options:[
+      {label:'Some of my freedom', tag:'open', line:'You understood that closeness asks for room to change.'},
+      {label:'The chance to be alone forever', tag:'guarded', line:'The future frightened you most when it made you visible.'}
+    ]},
+    { id:'love-ritual', requires:{answer:0}, q:'You build a shared home. Which small ritual matters most?', options:[
+      {label:'Eating together without phones', tag:'present', line:'You made ordinary attention into a kind of devotion.'},
+      {label:'Leaving notes for each other', tag:'tender', line:'You trusted small words to carry what grand gestures could not.'}
+    ]},
+    { id:'love-door', requires:{answer:2}, q:'Years later, someone wants to know why you kept the door closed. What do you say?', options:[
+      {label:'I was protecting my peace', tag:'selfprotective', line:'You called it peace, though sometimes it sounded like distance.'},
+      {label:'I did not know how to be known', tag:'honest', line:'At last, you named the fear underneath your independence.'}
+    ]}
+  ],
+  [
+    { id:'idea-witness', q:'If the idea fails, who do you want beside you?', options:[
+      {label:'Someone who believed before the proof', tag:'faithful', line:'You measured success partly by who could share the uncertainty.'},
+      {label:'Nobody. Let the result speak', tag:'focused', line:'You preferred the clean language of work to the noise of approval.'}
+    ]},
+    { id:'idea-price', requires:{answer:0}, q:'The first serious setback arrives. What do you protect?', options:[
+      {label:'The people who trusted me', tag:'responsible', line:'Even your dream had to answer to the people around it.'},
+      {label:'The dream itself', tag:'unyielding', line:'You could lose comfort, sleep and certainty, but not the idea.'}
+    ]},
+    { id:'idea-window', requires:{answer:1}, q:'A safer life starts to look tempting. What keeps you moving?', options:[
+      {label:'Curiosity', tag:'curious', line:'You were pulled forward by the question of what might happen next.'},
+      {label:'Pride', tag:'proud', line:'Part of you kept going because turning back would have been visible.'}
+    ]}
+  ],
+  [
+    { id:'mother-memory', q:'At the hospital window, your mother asks what you remember most. What do you choose?', options:[
+      {label:'The difficult years we survived', tag:'resilient', line:'You remembered love as something made sturdy by hardship.'},
+      {label:'The ordinary afternoons', tag:'attentive', line:'You understood that a life is mostly made of moments nobody photographs.'}
+    ]},
+    { id:'mother-gift', requires:{answer:0}, q:'She gives you one last piece of advice. Which do you carry forward?', options:[
+      {label:'Do not wait to say the important thing', tag:'direct', line:'You became less willing to leave love implied.'},
+      {label:'Keep something beautiful for yourself', tag:'balanced', line:'You learned that care for others cannot be your whole identity.'}
+    ]},
+    { id:'mother-distance', requires:{answer:1}, q:'You cannot be there every day. How do you stay close?', options:[
+      {label:'Call at the same time every evening', tag:'dutiful', line:'You turned consistency into an apology words could not quite make.'},
+      {label:'Send pieces of the life you are building', tag:'expressive', line:'You let photographs and stories say what presence could not.'}
+    ]}
+  ],
+  [
+    { id:'last-message', q:'Before replying to the old friend, what do you fear most?', options:[
+      {label:'That they will not forgive me', tag:'humble', line:'You had finally learned that apology is not a demand for comfort.'},
+      {label:'That I will have to forgive myself', tag:'reflective', line:'The hardest conversation was the one you had carried alone.'}
+    ]},
+    { id:'last-room', requires:{answer:0}, q:'You meet again. What do you offer first?', options:[
+      {label:'The truth, without defending it', tag:'accountable', line:'You stopped confusing explanation with absolution.'},
+      {label:'A story that makes you both laugh', tag:'warm', line:'You found a way back through the door of an old shared joy.'}
+    ]},
+    { id:'last-silence', requires:{answer:1}, q:'The message remains unanswered. What do you do with the silence?', options:[
+      {label:'Write the apology anyway', tag:'processing', line:'You learned that some apologies are for the person who speaks them.'},
+      {label:'Let it be part of the story', tag:'accepting', line:'You carried the unfinished thing without letting it become the whole story.'}
+    ]}
+  ]
+];
+
+/* These are deliberately scheduled between the seven visible life nodes.
+   They are consequences, not extra branches in the observer tree. */
+const SIDE_EVENTS = [
+  {id:'first-studio', age:18, chapter:'The first room', requires:{choice:{chapter:0, value:0}}, q:'Your family asks you to abandon art for one year and take a paying job. The money would prevent your sister from leaving school. What do you do?', options:[
+    {label:'Take the job and keep painting at night', glimpse:'a life divided between duty and the canvas', narr:'You took the job. It saved your sister’s place, but the years afterward were built around a promise that nobody else remembered making.'},
+    {label:'Refuse and protect the life you chose', glimpse:'a door closed on the family table', narr:'You protected the work. Your sister stayed angry for years, and success never completely paid for that silence.'}
+  ]},
+  {id:'first-clinic', age:18, chapter:'The first room', requires:{choice:{chapter:0, value:1}}, q:'A senior doctor asks you to sign off on a mistake made by someone powerful. Reporting it could end your training. What do you do?', options:[
+    {label:'Report it', glimpse:'a career nearly ended before it began', narr:'You reported it. You lost the placement, but years later people trusted your name because of the choice you made when nobody was watching.'},
+    {label:'Sign and stay quiet', glimpse:'a clean record with a mark beneath it', narr:'You stayed. The patient recovered, but the knowledge that you had protected your future stayed with you longer than the promotion did.'}
+  ]},
+  {id:'friend-promise', age:22, chapter:'The long middle', requires:{choice:{chapter:1, value:0}}, q:'Your friend has rebuilt their life and asks you to join a risky venture. It could make both of you independent, or leave you both broke. What do you say?', options:[
+    {label:'Risk it together', glimpse:'two names on an uncertain lease', narr:'You risked your savings on the friendship. It failed first, then taught you both how to build something without pretending it was safe.'},
+    {label:'Keep the friendship separate from money', glimpse:'love protected from the ledger', narr:'You protected the friendship from the business. It survived, but a part of you always wondered what the two of you might have made.'}
+  ]},
+  {id:'friend-gallery', age:39, chapter:'The long middle', requires:{choice:{chapter:1, value:0}, side:{id:'friend-promise', value:0}}, q:'Twenty years later, your friend offers you a place in their new art gallery. The gallery is struggling and your own career is stable. What do you do?', options:[
+    {label:'Leave my job and save it with them', glimpse:'a second beginning built on an old promise', narr:'You kept the promise in the most expensive way possible. The gallery survived, and your life changed direction because you chose a person over a safe title.'},
+    {label:'Invest money, but keep my own life', glimpse:'help offered without surrendering the road', narr:'You helped without disappearing into their dream. The friendship survived the boundary, though neither of you got exactly what you once imagined.'}
+  ]},
+  {id:'ocean-return', age:22, chapter:'The long middle', requires:{choice:{chapter:2, value:0}}, q:'Your family asks you to return permanently to run the small business that supported you growing up. The offer abroad has just become permanent. What do you choose?', options:[
+    {label:'Return and take responsibility', glimpse:'a future exchanged for a family name', narr:'You returned. The business survived, and so did the family, but sometimes you caught yourself measuring the life you saved against the life you left.'},
+    {label:'Stay abroad and send what I can', glimpse:'love carried across an ocean', narr:'You stayed. Money solved some problems; distance became the one it could not.'}
+  ]},
+  {id:'shared-home', age:31, chapter:'The shared life', requires:{choice:{chapter:3, value:0}}, q:'Your partner is offered a life-changing job in another country. Your own work is finally becoming successful. Whose opportunity do you choose?', options:[
+    {label:'Follow them and start again', glimpse:'love carried into an unfamiliar city', narr:'You followed. The relationship deepened, but the version of your career that might have existed there became one of your private ghosts.'},
+    {label:'Ask them to stay for my chance', glimpse:'a love tested by the shape of ambition', narr:'They stayed. You became successful, and years later you had to ask whether success was worth making someone else smaller.'}
+  ]},
+  {id:'idea-debt', age:39, chapter:'The idea', requires:{choice:{chapter:4, value:0}}, q:'An investor offers enough money to make the idea enormous, but wants you to remove the people who helped you begin. What do you do?', options:[
+    {label:'Take the deal and pay everyone out', glimpse:'success with fewer chairs around the table', narr:'You took the deal. The company grew, and every celebration had one fewer person who remembered the beginning.'},
+    {label:'Refuse and stay small together', glimpse:'a slower life with the first names still there', narr:'You refused. The idea stayed smaller, but the people who built it with you still recognised the life it became.'}
+  ]},
+  {id:'mother-recipe', age:52, chapter:'The inheritance', requires:{choice:{chapter:5, value:0}}, q:'After your mother dies, you discover she left her house to you and your estranged sibling together. Selling it would solve your debts. Keeping it would force a conversation. What do you do?', options:[
+    {label:'Sell it and divide everything fairly', glimpse:'an ending made clean by paperwork', narr:'You sold the house. Nobody could accuse you of cheating, but fairness did not feel the same as forgiveness.'},
+    {label:'Keep it and try to repair the family', glimpse:'old rooms opened to an old wound', narr:'You kept the house long enough for the family to speak honestly. The repair was incomplete, but it was real.'}
+  ]},
+  {id:'last-chair', age:58, chapter:'The final room', requires:{choice:{chapter:6, value:0}}, q:'Your old friend asks you to become the legal guardian of their child. You are older, tired, and the child has other relatives. What do you decide?', options:[
+    {label:'Say yes and rearrange my life', glimpse:'an unexpected final responsibility', narr:'You said yes. Your last chapter became difficult and noisy and full of a love you had not planned for.'},
+    {label:'Say no, but remain present', glimpse:'care with a boundary around it', narr:'You said no to guardianship and yes to being there. It was not the heroic answer, but it was an honest one.'}
+  ]}
+];
 
 /* =========================================================
    helpers
@@ -639,8 +797,9 @@ const dust = (()=>{
 const RADIAL = 8;
 function makeTube(curve, radius, color, opacity=1, segs=80){
   const geo = new THREE.TubeGeometry(curve, segs, radius, RADIAL, false);
-  const mat = new THREE.MeshBasicMaterial({color, transparent:true, opacity, depthWrite:opacity>=1});
+  const mat = new THREE.MeshBasicMaterial({color, transparent:true, opacity, depthWrite:opacity>=1, depthTest:opacity>=1});
   const m = new THREE.Mesh(geo, mat);
+  m.frustumCulled=false;
   m.userData.total = geo.index.count; m.userData.step = RADIAL*6;
   setGrow(m, 0); scene.add(m); return m;
 }
@@ -740,7 +899,7 @@ function buildRig(obj){
 }
 async function loadFigure(){
   if(!THREE.FBXLoader || !window.fflate) throw new Error('FBXLoader unavailable');
-  if(!window.ERIC_MODEL) await loadScript('models/eric/eric_model.js');
+  if(!window.ERIC_MODEL) await loadScript('eric_model.js');
   const M=window.ERIC_MODEL;
   const buf=await b64ToBuffer(M.fbx);
   // the file references its textures on disk; they are supplied separately, so feed the loader a blank pixel
@@ -1089,6 +1248,8 @@ addEventListener('wheel', e=>{
 const L = 12;
 const nodes = [ new V3(0,.04,-8) ];
 const choices = [];
+const chapterAnswers = LIFE.map(()=>[]);
+const sideAnswers = {};
 const ghosts = [];       // {mesh, k, base}
 const ghostLabels = [];  // {obj, k}
 let stubs = [], unlived = 0, T = null, throne = null;
@@ -1100,7 +1261,14 @@ function setCount(n){ const el=$('#count'); const from=parseInt(el.textContent,1
 function setLife(k, done){
   const lis=[...document.querySelectorAll('#ages li')];
   lis.forEach((li,i)=>{ li.classList.toggle('done', i<k || (done && i===k)); li.classList.toggle('cur', i===k && !done); });
-  $('#fill').style.width = (Math.min(k + (done?1:0), LIFE.length) / LIFE.length * 100) + '%';
+  setAge(LIFE[Math.min(k,LIFE.length-1)].age);
+}
+const AGE_MIN=LIFE[0].age, AGE_MAX=LIFE[LIFE.length-1].age;
+function setAge(age){
+  const a=Math.max(AGE_MIN,Math.min(AGE_MAX,age));
+  $('#ageNow').textContent=(Math.round(a*10)/10).toFixed(a%1 ? 1 : 0);
+  $('#ageEnd').textContent=AGE_MAX;
+  $('#fill').style.width=((a-AGE_MIN)/(AGE_MAX-AGE_MIN)*100)+'%';
 }
 $('#ages').innerHTML = LIFE.map(q=>`<li><i></i>${q.age}</li>`).join('') + '<li><i></i>∞</li>';
 
@@ -1114,8 +1282,8 @@ function typeInto(el, text, cps=55){
 }
 
 /* ---------- stubs: the roads ahead ---------- */
-function showStubs(k){
-  const node=nodes[k], opts=LIFE[k].options, n=opts.length;
+function showStubs(k, question=LIFE[k]){
+  const node=nodes[k], opts=question.options, n=opts.length;
   stubs = opts.map((o,i)=>{
     const a=optAngle(i,n), dir=new V3(Math.sin(a),0,-Math.cos(a));
     const end=node.clone().addScaledVector(dir,4.6); end.y=.05;
@@ -1150,8 +1318,10 @@ function growGhost(start, dir, len, depth, delay, color, k){
   const mid=start.clone().addScaledVector(dir,len*.5).add(new V3(rand(-1,1)*len*.08, len*.05, rand(-1,1)*len*.08));
   const curve=new THREE.CatmullRomCurve3([start.clone(), mid, end]);
   const m=makeTube(curve, .03+depth*.022, color, .9, 36);
+  m.renderOrder=4;
   grow(m, .9, delay); ghosts.push({mesh:m, k, base:.9});
-  const bud=new THREE.Mesh(budGeo, new THREE.MeshBasicMaterial({color, transparent:true, opacity:.95}));
+  const bud=new THREE.Mesh(budGeo, new THREE.MeshBasicMaterial({color, transparent:true, opacity:.95, depthTest:false}));
+  bud.renderOrder=5;
   bud.position.copy(end); bud.scale.setScalar(.001); scene.add(bud); ghosts.push({mesh:bud, k, base:.95});
   tween({dur:.5, delay:delay+.8, ease:E.back, update:p=>bud.scale.setScalar(Math.max(.001,p*(.6+depth*.35)))});
   if(depth>0){
@@ -1276,7 +1446,7 @@ function buildThrone(Tp){
   // the crest: a jewel in a gold ring at the apex, with a soft halo
   const gem=mesh(new THREE.OctahedronGeometry(.07), glow, 0,2.09,.04, bk); gem.scale.set(.8,1.15,.6);
   mesh(new THREE.TorusGeometry(.105,.012,8,32), gold, 0,2.09,.04, bk);
-  const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:radialTexture([[0,'rgba(255,226,170,.9)'],[.35,'rgba(255,190,110,.28)'],[1,'rgba(0,0,0,0)']]), transparent:true, opacity:.75, depthWrite:false, blending:THREE.AdditiveBlending}));
+  const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:radialTexture([[0,'rgba(255,226,170,.9)'],[.35,'rgba(255,190,110,.28)'],[1,'rgba(0,0,0,0)']]), transparent:true, alphaTest:.01, opacity:.75, depthWrite:false, blending:THREE.AdditiveBlending}));
   halo.position.set(0,2.09,.05); halo.scale.setScalar(.45); bk.add(halo);
   // a warm light low in front of the throne picks out the gold
   const lamp=new THREE.PointLight(0xffc98a, .7, 5, 2); lamp.position.set(0,1.3,-1.2); th.add(lamp);
@@ -1287,15 +1457,19 @@ function buildThrone(Tp){
 function throneFacing(){ const a=throne.turn.rotation.y; return new V3(-Math.sin(a), 0, -Math.cos(a)); }
 
 /* ---------- walking ---------- */
-// walk at a steady, calm pace: ease in, cruise at WALK_SPEED, ease out
-function walkAlong(curve, tube){
-  const D=curve.getLength(), ta=WALK_RAMP, dur=D/WALK_SPEED + ta, v=D/(dur-ta);
+// Every decision gets the same travel budget. A range can be used when a
+// delayed consequence is encountered part-way between two major ages.
+const DECISION_WALK_SECONDS=4.4;
+function walkAlong(curve, tube, duration=DECISION_WALK_SECONDS, ageStart=null, ageEnd=null, u0=0, u1=1){
+  const fullD=curve.getLength(), D=Math.max(.01,fullD*Math.abs(u1-u0));
+  const dur=Math.max(.35,duration), ta=Math.min(WALK_RAMP,dur*.24), v=D/Math.max(.1,dur-ta);
   let last=0;
   state.walking=true;
   return tweenP({dur, ease:E.lin, update:p=>{
     const t=p*dur;
     const d = t<ta ? .5*v/ta*t*t : (t>dur-ta ? D - .5*v/ta*(dur-t)*(dur-t) : v*ta/2 + v*(t-ta));
-    const u=Math.min(1, Math.max(0, d/D));
+    const localU=Math.min(1, Math.max(0, d/D));
+    const u=lerp(u0,u1,localU);
     fig.g.position.copy(curve.getPointAt(u));
     fig.speed = t<ta ? v*t/ta : (t>dur-ta ? v*(dur-t)/ta : v);
     // shorter steps while setting off and slowing down; the gait phase is tied to distance, so planted feet never slide
@@ -1304,22 +1478,25 @@ function walkAlong(curve, tube){
     const tg=curve.getTangentAt(Math.min(u,.995));
     fig.heading=Math.atan2(tg.x,tg.z);
     if(tube) setGrow(tube, Math.min(1, .3+u));
+    if(ageStart!=null && ageEnd!=null) setAge(lerp(ageStart,ageEnd,localU));
   }, done:()=>{ state.walking=false; fig.speed=0; }});
 }
 
 /* ---------- question ---------- */
 let pendingPick = null;
-function askQuestion(k){
+function askQuestion(k, question=LIFE[k], questionIndex=0, questionTotal=1){
   return new Promise(async res=>{
-    const q=LIFE[k];
+    const q=question;
     state.mode='question'; state.k=k;
     setLife(k,false);
+    setAge(q.age==null ? LIFE[k].age : q.age);
     $('#qage').textContent=`AGE ${q.age}`;
-    $('#qnum').textContent=`DECISION ${pad(k+1)} / ${pad(LIFE.length)}`;
-    $('#qchap').textContent=q.chapter;
+    $('#qnum').textContent=questionTotal>1 ? `QUESTION ${questionIndex+1} / ${questionTotal}` : (q.id ? 'A MOMENT ALONG THE WAY' : `DECISION ${pad(k+1)} / ${pad(LIFE.length)}`);
+    $('#qchap').textContent=q.chapter || LIFE[k].chapter;
     const box=$('#qopts'); box.innerHTML='';
     $('#qpanel').classList.add('show');
-    showStubs(k);
+    if(stubs.length) clearStubs(-1);
+    showStubs(k,q);
     await typeInto($('#qtext'), q.q, 62);
     q.options.forEach((o,i)=>{
       const b=document.createElement('button'); b.className='opt'; b.style.animationDelay=(i*.09)+'s';
@@ -1337,27 +1514,111 @@ function askQuestion(k){
 }
 $('#qpanel').addEventListener('click', ()=>{ const t=$('#qtext'); t._skip && t._skip(); });
 
+function questionAllowed(q, answers){
+  if(!q.requires) return true;
+  if(q.requires.answer!=null && answers[0]!==q.requires.answer) return false;
+  if(q.requires.answers && Object.keys(q.requires.answers).some(k=>answers[Number(k)]!==q.requires.answers[k])) return false;
+  return true;
+}
+
+function sideEventAllowed(event){
+  const c=event.requires?.choice;
+  if(c && choices[c.chapter]!==c.value) return false;
+  const s=event.requires?.side;
+  if(s && sideAnswers[s.id]!==s.value) return false;
+  return true;
+}
+
+async function unfoldSideEvent(anchor,event,answer){
+  const node=nodes[anchor], opts=event.options, n=opts.length;
+  clearStubs(answer); sound.chime(anchor); flash(); cam.shake=.35;
+  addNodeOrb(node,event.age);
+  const a=optAngle(answer,n), chosenEnd=node.clone().add(new V3(Math.sin(a)*2.1,0,-2.5));
+  const chosen=new THREE.CatmullRomCurve3([node.clone(),node.clone().add(new V3(Math.sin(a)*.8,0,-1.1)),chosenEnd]);
+  const tube=makeTube(chosen,.075,GOLD_HI,.95,60); roads.push(tube); grow(tube,.9);
+  opts.forEach((o,j)=>{ if(j===answer) return;
+    const aj=optAngle(j,n), dir=new V3(Math.sin(aj),.16,-Math.cos(aj)).normalize();
+    const tip=growGhost(node.clone().setY(.06),dir,4.2,1,.1,ghostColor(anchor+1),anchor);
+    const lbl=addLabel('↳ '+o.glimpse,tip.clone().add(new V3(0,.7,0)),'glbl');
+    setTimeout(()=>lbl.element.classList.add('show'),700); ghostLabels.push({obj:lbl,k:anchor}); unlived++;
+  });
+  setCount(unlived); setCam('overview',node,1.6); await wait(.9);
+}
+
+const TRAVEL_DISTANCE=10;
+function equalPathSegment(start, angle, wobble=0){
+  const dir=new V3(Math.sin(angle),0,-Math.cos(angle));
+  const side=new V3(Math.cos(angle),0,Math.sin(angle));
+  const bend=side.clone().multiplyScalar(wobble);
+  const pts=[
+    start.clone(),
+    start.clone().addScaledVector(dir,TRAVEL_DISTANCE*.28).addScaledVector(bend,.35),
+    start.clone().addScaledVector(dir,TRAVEL_DISTANCE*.72).addScaledVector(bend,-.35),
+    start.clone().addScaledVector(dir,TRAVEL_DISTANCE)
+  ];
+  const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal');
+  const scale=TRAVEL_DISTANCE/curve.getLength();
+  curve.points.forEach(p=>p.sub(start).multiplyScalar(scale).add(start));
+  return curve;
+}
+
+function buildDecisionRoute(k,i){
+  const fromAge=LIFE[k].age, toAge=LIFE[k+1].age;
+  const events=SIDE_EVENTS.filter(e=>e.age>fromAge && e.age<toAge && sideEventAllowed(e));
+  const segments=[]; let pos=nodes[k].clone(), base=optAngle(i,LIFE[k].options.length);
+  for(let s=0;s<events.length+1;s++){
+    const curve=equalPathSegment(pos,base+(s-(events.length/2))*.055,(s%2?1:-1)*.8);
+    segments.push({curve,from:pos.clone(),to:curve.getPoint(1).clone()}); pos.copy(curve.getPoint(1));
+  }
+  return {segments,events,end:pos};
+}
+
+async function walkDecisionRoute(k,toK,route){
+  let age=LIFE[k].age;
+  for(let s=0;s<route.segments.length;s++){
+    const seg=route.segments[s], nextAge=route.events[s] ? route.events[s].age : LIFE[toK].age;
+    nodes[toK].copy(seg.from);
+    await walkAlong(seg.curve,seg.tube,DECISION_WALK_SECONDS,age,nextAge);
+    nodes[toK].copy(seg.to); age=nextAge;
+    const event=route.events[s];
+    if(event){
+      setCam('question',nodes[toK],1.8);
+      const answer=await askQuestion(toK,event,0,1);
+      sideAnswers[event.id]=answer; saveJourney();
+      await narrate(toK,event.options[answer].narr || 'A small choice, carried forward.',event.age);
+      await unfoldSideEvent(toK,event,answer);
+      setCam('follow',null,2);
+    }
+  }
+}
+
 /* ---------- the choice unfolds ---------- */
 // where the road goes after answer i of decision k (shared with the observer shortcut)
-function nextPoint(k, i){ const a=optAngle(i, LIFE[k].options.length); return nodes[k].clone().add(new V3(Math.sin(a)*L*.4, 0, -L)); }
+function nextPoint(k, i){ return equalPathSegment(nodes[k],optAngle(i,LIFE[k].options.length)).getPoint(1); }
 async function unfold(k, i){
   const node=nodes[k], opts=LIFE[k].options, n=opts.length, last=k===LIFE.length-1;
   choices[k]=i; saveJourney(); setLife(k,true);
   clearStubs(i); sound.chime(k); flash(); cam.shake=.45;
   addNodeOrb(node, LIFE[k].age);
-  const a=optAngle(i,n), next=nextPoint(k,i);
-  let curve;
+  const a=optAngle(i,n);
+  let curve, tube, route=null;
   if(!last){
-    curve=new THREE.CatmullRomCurve3([node.clone(), node.clone().add(new V3(Math.sin(a)*3,0,-Math.cos(a)*3)), node.clone().add(new V3(Math.sin(a)*L*.3,0,-L*.55)), next]);
-    nodes[k+1]=next;
+    route=buildDecisionRoute(k,i);
+    route.segments.forEach((seg,s)=>{
+      seg.tube=makeTube(seg.curve,.09,GOLD_HI,1,140); roads.push(seg.tube);
+      tween({dur:.9,delay:s*.12,update:p=>setGrow(seg.tube,.3*p)});
+    });
+    curve=route.segments[0].curve; tube=route.segments[0].tube;
+    nodes[k+1]=route.end.clone();
   } else {
+    const next=nextPoint(k,i);
     T = next.clone().add(new V3(0,0,-THRONE_GAP)); T.y=0;
     // straight up the dais to the throne, which faces him all the way in
     curve=new THREE.CatmullRomCurve3([node.clone(), node.clone().add(new V3(Math.sin(a)*3,0,-Math.cos(a)*3)),
       node.clone().add(new V3(Math.sin(a)*L*.3,0,-L*.55)), ...throneApproach(T)], false, 'centripetal');
+    tube=makeTube(curve,.09,GOLD_HI,1,140); roads.push(tube);
+    tween({dur:.9, update:p=>setGrow(tube, .3*p)});
   }
-  const tube=makeTube(curve,.09,GOLD_HI,1,140); roads.push(tube);
-  tween({dur:.9, update:p=>setGrow(tube, .3*p)});
   // the unlived roads
   const col=ghostColor(k);
   opts.forEach((o,j)=>{
@@ -1376,15 +1637,16 @@ async function unfold(k, i){
   setCam('overview', node, 1.6);
   if(last){ throne=buildThrone(T); }
   await wait(2.8);
-  return {curve, tube};
+  return {curve, tube, route};
 }
 
 /* ---------- narration ---------- */
-function narrate(k, text){
+function narrate(k, text, ageOverride=null){
   return new Promise(async res=>{
     state.mode='narr';
     document.body.classList.add('cine');
     setCam('narr', nodes[k], 1.2);
+    if(ageOverride!=null) $('#nlabel').textContent = `AGE ${ageOverride} · THE ARCHIVIST REMEMBERS`;
     $('#nlabel').textContent = `AGE ${LIFE[k].age} · THE ARCHIVIST REMEMBERS`;
     $('#narr').classList.add('show');
     const btn=$('#ncont'); btn.classList.remove('show');
@@ -1461,12 +1723,13 @@ async function journey(){
   const c0=new THREE.CatmullRomCurve3([S, new V3(0,.04,-3), new V3(.25,.04,-6), nodes[0].clone()]);
   const t0=makeTube(c0,.09,GOLD_HI,1,80); roads.push(t0);
   subtitle('This is you. Every life begins as a single road.');
-  await walkAlong(c0, t0);
+  await walkAlong(c0, t0, DECISION_WALK_SECONDS, LIFE[0].age, LIFE[0].age);
   for(let k=0;k<LIFE.length;k++){
     setCam('question', nodes[k], 1.8);
     $('#subtitle').classList.remove('show');
     const i = await askQuestion(k);
-    const {curve, tube} = await unfold(k, i);
+    const {curve, tube, route} = await unfold(k, i);
+    choices[k]=i; chapterAnswers[k][0]=i; saveJourney();
     const text = LIFE[k].options[i].narr;
     if(LIFE[k].major) await narrate(k, text); else subtitle(text);
     state.mode='walk'; state.k=k+1;
@@ -1474,8 +1737,8 @@ async function journey(){
     setCam('follow', null, 2);
     if(k===LIFE.length-1){
       tween({dur:3.5, delay:.5, ease:E.out, update:p=>{ throne.g.position.y=lerp(-2.5,0,p); }});
-      await walkAlong(curve, tube);
-    } else await walkAlong(curve, tube);
+      await walkAlong(curve, tube, DECISION_WALK_SECONDS, LIFE[k].age, LIFE[k].age);
+    } else await walkDecisionRoute(k,k+1,route);
   }
   finale();
 }
@@ -1495,8 +1758,9 @@ const nOpt = (k,i) => ((NARR.options||[])[k]||[])[i] || {};
 /* ---------- the journey, kept ---------- */
 const JOURNEY_KEY = 'unlived.journey.v1';
 function validChoices(c){ return Array.isArray(c) && c.length===LIFE.length && c.every((v,k)=>Number.isInteger(v) && v>=0 && v<LIFE[k].options.length); }
-function saveJourney(){ try{ localStorage.setItem(JOURNEY_KEY, JSON.stringify({choices:choices.slice(), complete:choices.length===LIFE.length, savedAt:Date.now()})); }catch(e){} }
+function saveJourney(){ try{ localStorage.setItem(JOURNEY_KEY, JSON.stringify({choices:choices.slice(), chapters:chapterAnswers.map(a=>a.slice()), side:{...sideAnswers}, complete:choices.length===LIFE.length, savedAt:Date.now()})); }catch(e){} }
 function loadJourney(){ try{ const j=JSON.parse(localStorage.getItem(JOURNEY_KEY)||'null'); if(j && validChoices(j.choices)) return j.choices.slice(); }catch(e){} return null; }
+function loadJourneyDetails(){ try{ const j=JSON.parse(localStorage.getItem(JOURNEY_KEY)||'null'); if(j && validChoices(j.choices) && Array.isArray(j.chapters)) j.chapters.forEach((a,k)=>{ if(Array.isArray(a)) chapterAnswers[k].push(...a); }); if(j && j.side) Object.assign(sideAnswers,j.side); }catch(e){} }
 
 /* ---------- small helpers ---------- */
 function hash01(str){ let h=2166136261>>>0; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } h^=h>>>13; h=Math.imul(h,0x5bd1e995); h^=h>>>15; return (h>>>0)/4294967296; }
@@ -1521,6 +1785,29 @@ function composeOutcome(path){
   return { title, code:pathCode(path), trait:top, epithet:EPITHET[top].name,
     headline: ruleText(NARR.headline, path) || EPITHET[top].name,
     summary: summary || path.map((c,k)=>opt(k).found).join(' '), quote: EPITHET[top].quote };
+}
+
+function journeyDescription(path){
+  const primary=path.map((c,k)=>LIFE[k].options[c].label.toLowerCase());
+  const tags=path.map((c,k)=>LIFE[k].options[c].trait);
+  chapterAnswers.forEach((answers,k)=>{
+    (answers||[]).slice(1).forEach((a,j)=>{
+      const q=(CHAPTER_QUESTIONS[k]||[]).filter(x=>questionAllowed(x, answers.slice(0,j+1)))[j];
+      if(q && q.options[a]) tags.push(q.options[a].tag);
+    });
+  });
+  const counts={}; tags.forEach(t=>counts[t]=(counts[t]||0)+1);
+  const qualities=[
+    ['devoted','You kept choosing people, even when choosing them cost you comfort.'],
+    ['independent','You protected your independence, but never mistook it for not needing anyone.'],
+    ['brave','You learned to move forward while still afraid.'],
+    ['attentive','You noticed the ordinary moments that make a life feel real.'],
+    ['accountable','You became more willing to face the truth without asking it to be painless.'],
+    ['curious','You kept making room for the life that had not happened yet.']
+  ].sort((a,b)=>(counts[b[0]]||0)-(counts[a[0]]||0));
+  const quality=qualities[0][1];
+  const later=SIDE_EVENTS.filter(e=>sideAnswers[e.id]!=null).map(e=>e.options[sideAnswers[e.id]]?.narr).filter(Boolean).slice(0,3).join(' ');
+  return `You chose ${primary.join(', ')}. ${quality} ${later} The life you built was not simple or perfect, but it was recognisably yours: a life shaped by what you protected, what you risked, and what you finally learned to say out loud.`;
 }
 // Recursive: decision nodes hold options, each option holds its own nextNode (a decision or an outcome).
 function buildDecisionTree(){
@@ -1614,7 +1901,7 @@ void main(){ float d=length(gl_PointCoord-0.5)*2.0; if(d>1.0) discard; float a=p
 function radialTexture(stops){
   const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d');
   const gr=g.createRadialGradient(64,64,0,64,64,64); stops.forEach(([o,col])=>gr.addColorStop(o,col));
-  g.fillStyle=gr; g.fillRect(0,0,128,128); return new THREE.CanvasTexture(c);
+  g.fillStyle=gr; g.fillRect(0,0,128,128); const t=new THREE.CanvasTexture(c); t.needsUpdate=true; return t;
 }
 function ringTexture(){
   const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d');
@@ -1754,10 +2041,10 @@ function buildTimelineTree(actual){
 
   // a soft glow behind the chair, where the trunk leaves the ground
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map:radialTexture([[0,'rgba(255,244,225,1)'],[.25,'rgba(255,214,160,.45)'],[.6,'rgba(150,170,255,.12)'],[1,'rgba(0,0,0,0)']]),
-    transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending }));
+    transparent:true, alphaTest:.01, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending }));
   glow.position.set(T.x, 1.2, T.z-2.6); glow.scale.setScalar(.1); scene.add(glow);
   const gglow = new THREE.Mesh(new THREE.PlaneGeometry(9,9), new THREE.MeshBasicMaterial({ map:radialTexture([[0,'rgba(255,236,205,.9)'],[.35,'rgba(255,200,140,.25)'],[1,'rgba(0,0,0,0)']]),
-    transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending }));
+    transparent:true, alphaTest:.01, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending }));
   gglow.rotation.x=-Math.PI/2; gglow.position.set(T.x, .29, T.z-1.4); scene.add(gglow);
 
   // selection and hover rings
@@ -2046,6 +2333,37 @@ function renderDecision(w, r){
   });
   s.append(box); w.append(s);
 }
+
+function renderDecisionMap(){
+  const p=$('#tpanel'); p.innerHTML=''; p.style.setProperty('--tc','var(--o-gold)');
+  const w=el('div','in'), nav=el('div','tp-nav');
+  const close=el('button',null,'Close'); close.setAttribute('aria-label','Close the full decision tree'); close.addEventListener('click',backToTree); nav.append(close);
+  w.append(nav,el('div','tp-cls','INTERACTIVE DECISION TREE'),el('h3','tp-title','Open a decision node'),
+    el('p','tp-ctx','Each node is a question. Open a node to reveal its choices; open a choice to see what that road creates later.'));
+  function node(title,q,options,extra=''){
+    const wrap=el('div','map-node'), head=el('button','map-node-head');
+    head.append(el('span','map-age',title),el('span','map-plus','＋')); wrap.append(head);
+    const body=el('div','map-node-body'); body.hidden=true;
+    body.append(el('p','tp-q',q)); if(extra) body.append(el('p','map-requires',extra));
+    options.forEach(o=>{
+      const b=el('button','map-option'); b.append(el('b',null,o.label),el('span','map-arrow','→'));
+      const consequence=el('div','map-consequence',o.narr||o.glimpse||''); consequence.hidden=true;
+      b.addEventListener('click',()=>{ consequence.hidden=!consequence.hidden; b.classList.toggle('open',!consequence.hidden); });
+      body.append(b,consequence);
+    });
+    head.addEventListener('click',()=>{ body.hidden=!body.hidden; head.classList.toggle('open',!body.hidden); });
+    wrap.append(body); return wrap;
+  }
+  LIFE.forEach((q,k)=>{
+    w.append(node(`AGE ${q.age} · ${q.chapter}`,q.q,q.options));
+    SIDE_EVENTS.filter(e=>e.age>q.age && (k===LIFE.length-1 || e.age<=LIFE[k+1].age)).forEach(e=>{
+      const c=e.requires?.choice, s=e.requires?.side;
+      const req=c ? `Unlocks after the Age ${LIFE[c.chapter].age} choice ${c.value+1}.` : 'Conditional later event.';
+      w.append(node(`AGE ${e.age} · ${e.chapter}`,e.q,e.options,req));
+    });
+  });
+  p.append(w); p.classList.add('show'); document.body.classList.add('rp'); p.scrollTop=0; setPanelOffset();
+}
 function renderOutcome(w, r){
   const n=r.n, D=LIFE.length, lived=obs.actual, opt=(k,c)=>LIFE[k].options[c];
   w.append(el('p','tp-head', n.headline));
@@ -2195,9 +2513,10 @@ async function finale(){
   await grown;
   // 10 · the invitation to explore
   await wait(RM?.2:1.4);
-  showFline('Every choice creates a different future. Every future begins with a choice.');
+  const ending = journeyDescription(obs.actual);
+  showFline(ending);
   setTimeout(()=>{ const s=$('#fhint'); s.textContent=`And here he sits, watching all the lives he could have lived · ${TT.leaves.length} lives, one of them lived`; s.classList.add('show'); }, 900);
-  voice.speak('Every choice creates a different future. Every future begins with a choice. And here he sits, watching all the lives he could have lived.');
+  voice.speak(ending);
   document.body.classList.add('invite'); obs.interactive=true;
   setTimeout(()=>{ $('#fline').classList.remove('show'); $('#fhint').classList.remove('show'); }, 22000);
 }
@@ -2207,6 +2526,13 @@ function railAct(a){
   if(!obs.interactive) return;
   if(a==='chair') flyTo(chairView(), RM?10:1.4);
   else if(a==='explore') flyTo(fullView(), RM?10:1.4);
+  else if(a==='map'){
+    deselect();
+    document.body.classList.add('invite');
+    flyTo(fullView(), RM?10:1.4);
+    showFline('The decision tree · click a glowing node to follow what could have been.');
+    setTimeout(()=>$('#fline').classList.remove('show'),7000);
+  }
   else if(a==='lived') select(TT.livedLeaf);
   else if(a==='reset'){ deselect(); setHover(-1); flyTo(fullView(), RM?10:1.4); }
   else if(a==='zin') zoomAt(...freeCentre(), .7);
@@ -2273,6 +2599,11 @@ canvas.addEventListener('click', e=>{
   if(state.mode==='question' && pendingPick){ const h=ray.intersectObjects(stubs.map(s=>s.orb))[0]; if(h) pendingPick(h.object.userData.stub); }
 });
 addEventListener('keydown', e=>{
+  if(e.code==='Space'){
+    e.preventDefault();
+    window.__unlivedSpeed=4;
+    return;
+  }
   if((e.key==='v' || e.key==='V') && !e.ctrlKey && !e.metaKey && !e.altKey && fpAllowed()){ setFP(view.fpT<.5); return; }
   if(state.mode==='question' && pendingPick){ const n=parseInt(e.key,10); if(n>=1 && n<=LIFE[state.k].options.length){ pendingPick(n-1); } }
   if(!observing()) return;
@@ -2286,6 +2617,8 @@ addEventListener('keydown', e=>{
   if(obs.sel>=0){ if(e.key==='ArrowUp') goDeeper(); else if(e.key==='ArrowDown') goUp(); else goSibling(e.key==='ArrowRight'?1:-1); }
   else panBy(e.key==='ArrowLeft'?70:e.key==='ArrowRight'?-70:0, e.key==='ArrowUp'?70:e.key==='ArrowDown'?-70:0);
 });
+addEventListener('keyup', e=>{ if(e.code==='Space') window.__unlivedSpeed=1; });
+addEventListener('blur', ()=>{ window.__unlivedSpeed=1; });
 
 // inspection handle for development and testing (read-only use)
 window.__unlivedObserver = { get tree(){ return TT; }, obs, select, pick, hoverAt, fullView, chairView };
@@ -2293,6 +2626,7 @@ window.__unlivedFig = { fig, state, cam, view, arm:ARM_SEAT, sit:SIT, gait:GAIT,
 
 /* ---------- direct entry: index.html#observer opens the final scene with the stored journey ---------- */
 function observerShortcut(){
+  loadJourneyDetails();
   const ch = loadJourney() || LIFE.map(()=>0);
   ch.forEach((c,k)=>{ choices[k]=c; });
   for(let k=0;k<LIFE.length;k++){ const nx=nextPoint(k, choices[k]); if(k<LIFE.length-1) nodes[k+1]=nx; else { T=nx.clone().add(new V3(0,0,-THRONE_GAP)); T.y=0; } }
