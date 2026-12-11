@@ -47,6 +47,18 @@ body.cine .bar{transform:none}
 .iline.show{opacity:1;transform:none;filter:none}
 #title{pointer-events:auto;opacity:0;transform:scale(.96);transition:opacity 1.6s,transform 2s;align-self:end;margin-bottom:calc(6vh + env(safe-area-inset-bottom,0px));padding:28px 20px 8px;background:radial-gradient(ellipse at 50% 55%,rgba(5,3,8,.82) 0%,rgba(5,3,8,.55) 45%,transparent 72%)}
 #title.show{opacity:1;transform:none}
+/* after a finished life, the title offers the way back to it */
+#again{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;margin:20px 0 0}
+#again button{background:none;border:0;border-bottom:1px solid var(--line);padding:4px 2px;color:var(--amber);font:700 12px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;transition:color .2s,border-color .2s}
+#again button:hover,#again button:focus-visible{color:var(--amber-hi);border-color:var(--amber);outline:none}
+
+/* the route chart opens over the scene, which keeps running (and playing) blurred behind it */
+#chartLayer{position:fixed;inset:0;z-index:40;visibility:hidden;opacity:0;background:rgba(3,2,7,.4);-webkit-backdrop-filter:blur(8px) saturate(.8);backdrop-filter:blur(8px) saturate(.8);transition:opacity .7s ease,visibility 0s .7s}
+#chartLayer.show{visibility:visible;opacity:1;transition:opacity .7s ease,visibility 0s}
+#chartLayer iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;color-scheme:dark}
+#chartBack{position:absolute;z-index:1;top:calc(14px + env(safe-area-inset-top,0px));left:max(14px,2vw);padding:11px 16px;border:1px solid var(--line);border-radius:2px;background:rgba(10,7,6,.72);color:var(--amber-hi);font:700 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background .2s,border-color .2s,box-shadow .2s}
+#chartBack:hover,#chartBack:focus-visible{background:rgba(255,170,70,.16);border-color:var(--amber);box-shadow:0 0 22px rgba(255,160,60,.35);outline:none}
+body.charting #hud,body.charting .ui-o,body.charting #finaleText,body.charting #tpanel,body.charting #tip{opacity:0!important;pointer-events:none!important}
 .archive{font:400 13px/1.4 var(--mono);color:var(--amber);letter-spacing:.18em;opacity:.85;margin-bottom:10px}
 h1{position:relative;margin:0;font:600 clamp(3.2rem,11vw,8rem)/1 var(--serif);letter-spacing:.14em;padding-left:.14em;color:var(--amber-hi);text-shadow:0 0 40px rgba(255,160,60,.55),0 0 2px #fff}
 h1::before,h1::after{content:attr(data-t);position:absolute;inset:0;padding-left:.14em;pointer-events:none}
@@ -303,6 +315,10 @@ body.zoomed .tlbl.age{opacity:0}
     <p class="whatif">What if every choice you didn't make kept living — without you?</p>
     <button class="cta" id="begin">Step onto your timeline</button>
     <div class="meta">Seven decisions · one life · sound on for the full effect</div>
+    <div id="again" hidden>
+      <button type="button" id="toThrone">Return to your throne</button>
+      <button type="button" id="toChart">Open the route chart</button>
+    </div>
   </div>
 </section>
 <button id="skip">Skip intro ›</button>
@@ -358,6 +374,9 @@ body.zoomed .tlbl.age{opacity:0}
 </nav>
 <div id="ohint" class="ui-o">Drag to pan · scroll or pinch to zoom · right-drag to orbit him · touch any branch or light to open its life</div>
 <div id="tip"></div>
+<div id="chartLayer" role="dialog" aria-modal="true" aria-label="Route chart of every choice" aria-hidden="true">
+  <button id="chartBack" type="button">‹ Back to the throne</button>
+</div>
 <div id="fallback" hidden><p>The timelines need WebGL to render. Try a recent version of Chrome, Edge, Firefox or Safari with hardware acceleration switched on.</p></div>
 
 <script>
@@ -1213,7 +1232,11 @@ const _vp=new V3(), _vl=new V3(), _pv=new V3(), _rel=new V3(), _lrel=new V3(), _
   _vq=new THREE.Quaternion(), _vm=new THREE.Matrix4();
 const FP_MODES = ['follow','question','overview','narr','custom'];
 const FP_AHEAD = .2;   // metres in front of the eyes (the nose tip is ~.11)
-function fpAllowed(){ return FP_MODES.includes(cam.mode) && !['loading','intro','title','observer'].includes(state.mode); }
+// near the throne his eyes would end up inside the rising dais, the throne's back and his own sitting body, and
+// the close near plane makes the dais's stacked gold inlays flicker: hand the view back to the camera behind him
+const FP_THRONE_EJECT = 11;   // metres from the throne
+function nearThrone(){ return !!throne && state.k>=LIFE.length && Math.hypot(fig.g.position.x-T.x, fig.g.position.z-T.z) < FP_THRONE_EJECT; }
+function fpAllowed(){ return FP_MODES.includes(cam.mode) && !['loading','intro','title','observer','finale-seq'].includes(state.mode) && !nearThrone(); }
 function setFP(on){
   if(on && !fpAllowed()) return;
   view.fpT = on ? 1 : 0;
@@ -1751,6 +1774,7 @@ async function intro(){
   el.classList.remove('show'); el.hidden=true;
   tl.geometry.setDrawRange(0, tl.userData.count); tree.sparks.material.opacity=.6;
   $('#skip').hidden=true;
+  $('#again').hidden = !loadJourney();      // a finished life is saved: offer the way back to its throne and its chart
   const t=$('#title'); t.hidden=false; requestAnimationFrame(()=>t.classList.add('show'));
   state.mode='title';
 }
@@ -2565,7 +2589,59 @@ function railAct(a){
   else if(a==='details'){ if(obs.sel<0) select(obs.lastSel>=0 ? obs.lastSel : TT.livedLeaf); else { obs.panel=!obs.panel; renderPanel(); } }
   else if(a==='again'){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} location.reload(); }
 }
-document.querySelectorAll('#rail .rb').forEach(b=>b.addEventListener('click',()=>railAct(b.dataset.act)));
+document.querySelectorAll('#rail .rb').forEach(b=>b.addEventListener('click',e=>{
+  // the chart opens over the scene; a modified click still opens tree.html in a new tab
+  if(b.dataset.act==='chart'){ if(e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); openChart(b); return; }
+  railAct(b.dataset.act);
+}));
+
+/* ---------- the route chart, over the scene ----------
+   tree.html is shown in a frame above the running scene instead of replacing the page, so the music keeps
+   playing, the throne and the grown tree stay exactly where they were, and Back simply closes the frame. */
+const chart = { frame:null, journey:undefined, open:false, opener:null };
+function storedJourney(){ try{ return localStorage.getItem(JOURNEY_KEY); }catch(e){ return null; } }
+async function openChart(opener){
+  if(chart.open) return;
+  chart.open=true; chart.opener=opener || document.activeElement;
+  const layer=$('#chartLayer'), j=storedJourney();
+  // (re)load when the saved road has changed since the frame last read it
+  if(!chart.frame || chart.journey!==j){
+    if(!chart.frame){ chart.frame=document.createElement('iframe'); chart.frame.title='Route chart of every choice'; layer.prepend(chart.frame); }
+    chart.journey=j;
+    const loaded=new Promise(r=>chart.frame.addEventListener('load', r, {once:true}));
+    chart.frame.src='tree.html?embed=1';
+    await Promise.race([loaded, sleepReal(1500)]);
+    if(!chart.open) return;
+  }
+  $('#chartBack').textContent = state.mode==='title' ? '‹ Back to the title' : '‹ Back to the throne';
+  $('#tip').classList.remove('show'); if(observing() && !obsPtrs.size) setHover(-1);
+  hurry=false; setHurryBtn(false);
+  document.body.classList.add('charting');
+  layer.classList.add('show'); layer.setAttribute('aria-hidden','false');
+  $('#chartBack').focus({preventScroll:true});
+}
+function closeChart(){
+  if(!chart.open) return;
+  chart.open=false;
+  const layer=$('#chartLayer');
+  layer.classList.remove('show'); layer.setAttribute('aria-hidden','true');
+  document.body.classList.remove('charting');
+  const o=chart.opener; chart.opener=null;
+  if(o && o.isConnected && o.offsetParent) o.focus({preventScroll:true}); else if(document.activeElement && document.activeElement!==document.body) document.activeElement.blur();
+}
+$('#chartBack').addEventListener('click', closeChart);
+// Esc inside the chart, or its own "back" link, asks to close it
+addEventListener('message', e=>{ if(chart.frame && e.source===chart.frame.contentWindow && e.data && e.data.type==='unlived:close-chart') closeChart(); });
+
+/* ---------- the title, after a finished life ---------- */
+$('#toChart').addEventListener('click', e=>{ if(state.mode==='title') openChart(e.currentTarget); });
+$('#toThrone').addEventListener('click', ()=>{
+  if(state.mode!=='title') return;
+  state.mode='dive';
+  sound.start(); sound.whoosh(3);
+  $('#title').classList.remove('show');
+  setTimeout(observerShortcut, RM?0:900);
+});
 $('#lived').addEventListener('click', ()=>railAct('lived'));
 addEventListener('resize', ()=>{ if(!TT.ready) return; const s=pointScale(); TT.nodeMat.uniforms.uScale.value=s; TT.sparkMat.uniforms.uScale.value=s; setPanelOffset(); });
 
@@ -2631,6 +2707,7 @@ canvas.addEventListener('click', e=>{
   if(state.mode==='question' && pendingPick){ const h=ray.intersectObjects(stubs.map(s=>s.orb))[0]; if(h) pendingPick(h.object.userData.stub); }
 });
 addEventListener('keydown', e=>{
+  if(chart.open){ if(e.key==='Escape'){ e.preventDefault(); closeChart(); } return; }   // the scene behind the chart ignores keys
   if(e.code==='Space'){
     if(state.walking || hurry){ e.preventDefault(); hurry=true; }
     return;

@@ -197,9 +197,25 @@ footer a{color:var(--cyan);text-decoration:none;border-bottom:1px solid rgba(98,
   *,*::before,*::after{animation:none!important;transition:none!important}
   .wires .base{stroke-dashoffset:0} .row.open .wires .spark{opacity:0}
 }
+
+/* ---------- inside the game: shown over the throne scene, which stays visible (blurred) behind ---------- */
+html.embed,html.embed body{background:transparent}
+html.embed .sky{background-color:rgba(6,4,13,.66)}
+html.embed header{padding-top:64px}
+.embed-only{display:none}
+html.embed .embed-only{display:inline}
+html.embed .standalone-only{display:none}
+footer .back{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--cyan);border-bottom:1px solid rgba(98,214,255,.35)}
 </style>
 </head>
 <body>
+<script>
+// opened by the game over its own scene (index.html → #chartLayer): see-through, and Back closes it
+if(window.parent !== window && /[?&]embed=1\b/.test(location.search)){
+  document.documentElement.classList.add('embed');
+  try{ history.scrollRestoration = 'manual'; }catch(e){}   // a fresh chart always opens at its top
+}
+</script>
 <div class="sky" aria-hidden="true"></div>
 
 <header>
@@ -223,7 +239,7 @@ footer a{color:var(--cyan);text-decoration:none;border-bottom:1px solid rgba(98,
   <ol id="nodes"></ol>
 </main>
 
-<footer>Click a node to open its branches · click again to fold them · hover for the full story<br><a href="index.html">Return to the walk</a></footer>
+<footer>Click a node to open its branches · click again to fold them · hover for the full story<br><a class="standalone-only" href="index.html">Return to the walk</a><button class="back embed-only" type="button" id="embedBack">Back to the game</button></footer>
 
 <div id="tip" role="tooltip" aria-hidden="true"></div>
 
@@ -617,7 +633,14 @@ document.addEventListener('focusin', e => {
 });
 document.addEventListener('focusout', hideTip);
 addEventListener('scroll', () => { if(tipFor && !tipFor.matches(':hover')) hideTip(); }, {passive:true});
-document.addEventListener('keydown', e => { if(e.key === 'Escape') hideTip(); });
+/* ---------- inside the game: ask it to close the chart ---------- */
+const EMBED = document.documentElement.classList.contains('embed');
+const closeInGame = () => { try{ parent.postMessage({type:'unlived:close-chart'}, location.origin === 'null' ? '*' : location.origin); }catch(e){} };
+$('#embedBack').addEventListener('click', closeInGame);
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Escape') return;
+  if(tipFor) hideTip(); else if(EMBED) closeInGame();
+});
 }
 </script>
 </body>

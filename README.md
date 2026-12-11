@@ -21,7 +21,7 @@ When the walk ends you sit in the observer's chair and look at the whole tree: o
 - **Side events that depend on earlier choices.** For example, the friend you took the night train for comes back decades later with a request.
 - **Endings put together from your choices.** The same choices always tell the same life, and every possible life gets its own written ending, including the ones you didn't live.
 - **Observer mode.** Pan, zoom and orbit around the full tree of timelines, open any branch's story, or jump back to the life he lived.
-- **Route chart** ([`tree.html`](tree.html)): a flat, readable map of every question and every possible answer.
+- **Route chart** ([`tree.html`](tree.html)): a flat, readable map of every question and every possible answer. In the game it opens over the throne scene, which keeps running and playing music behind it, and **Back** returns you to the throne. After a finished life, the title screen offers **Return to your throne** and **Open the route chart**.
 - **Narrator voice (optional)** spoken through the [Fish Audio](https://fish.audio) TTS API, plus a music track for the tree-growth scene.
 - **First- or third-person camera** while walking.
 
