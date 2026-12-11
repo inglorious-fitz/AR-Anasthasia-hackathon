@@ -1,7 +1,8 @@
 # UNLIVED: an archive of unlived lives
 
-> *What if every choice you didn't make kept living without you?*
-> **Problem Statement**: **Alternate Reality**
+> *What if every choice you didn't make kept living without you?*\
+
+> **Problem Statement**: **Alternate Reality**\
 What if one fundamental thing about our world had been different?
 What if humans could remember the future? What if the internet had never existed? What if money disappeared tomorrow? What if Earth had two moons?
 Choose a hypothetical scenario and build a website that allows visitors to experience, explore or understand that alternate reality.
