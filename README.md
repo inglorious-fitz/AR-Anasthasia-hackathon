@@ -183,7 +183,7 @@ The project is ready for [Vercel](https://vercel.com): the static files are serv
 3. Redeploy so the new variables take effect.
 4. Every voice line is billed to your Fish Audio account, and the site is public. Set a spending limit in your Fish Audio account, and add a rate limit for `/api/tts` under **Project → Firewall**. The endpoint refuses calls from other websites, but a script can still call it.
 
-On Vercel the voice reads its key only from these variables, never from a file. [`.vercelignore`](.vercelignore) keeps `env`, `.env` and `.claude` out of every upload, so the key can never end up as a public file on the site.
+On Vercel the voice reads its key only from these variables, never from a file. [`.vercelignore`](.vercelignore) keeps `env`, `.env` and `.claude` out of every upload, so the key can never end up as a public file on the site. It also keeps out `server.mjs`: Vercel would otherwise run that local dev server as the whole site, where it can't find the pages and answers every one with *Not found*.
 
 ## Project structure
 
