@@ -20,6 +20,8 @@ const MIME = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.mp3': 'audio/mpeg',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
   '.svg': 'image/svg+xml'
 };
 
@@ -42,6 +44,21 @@ http.createServer(async (req, res) => {
   try { filePath = path.join(process.cwd(), decodeURIComponent(urlPath)); } catch {}
   if (filePath.startsWith(process.cwd()) && fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
     res.setHeader('Content-Type', MIME[path.extname(filePath)] || 'application/octet-stream');
+    res.setHeader('Accept-Ranges', 'bytes');
+    // byte ranges, so looping and seeking video works the way it does on a real host
+    const size = fs.statSync(filePath).size;
+    const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+    if (range && (range[1] || range[2])) {
+      let start = range[1] ? Number(range[1]) : size - Number(range[2]);
+      let end = range[1] && range[2] ? Number(range[2]) : size - 1;
+      start = Math.max(0, start); end = Math.min(end, size - 1);
+      if (start > end) { res.statusCode = 416; res.setHeader('Content-Range', `bytes */${size}`); return res.end(); }
+      res.statusCode = 206;
+      res.setHeader('Content-Range', `bytes ${start}-${end}/${size}`);
+      res.setHeader('Content-Length', end - start + 1);
+      return fs.createReadStream(filePath, { start, end }).pipe(res);
+    }
+    res.setHeader('Content-Length', size);
     fs.createReadStream(filePath).pipe(res);
   } else {
     res.statusCode = 404;
