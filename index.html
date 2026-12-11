@@ -1688,11 +1688,15 @@ function showFline(text, boxed=false){
 /* =========================================================
    1 · the decision tree: every answer leads to its own continuation
    ========================================================= */
+// the trait chosen most often on a road; a tie goes to the one listed first in EPITHET.
+// Both the tree's outcome panels and the spoken ending use this, so they always agree.
+function topTrait(path){
+  const counts={}; path.forEach((c,k)=>{ const t=LIFE[k].options[c].trait; counts[t]=(counts[t]||0)+1; });
+  return Object.keys(EPITHET).reduce((b,t)=>(counts[t]||0)>(counts[b]||0)?t:b);
+}
 function composeOutcome(path){
   const opt = k => LIFE[k].options[path[k]];
-  const traits = Object.keys(EPITHET), counts={};
-  path.forEach((c,k)=>{ const t=opt(k).trait; counts[t]=(counts[t]||0)+1; });
-  const top = traits.reduce((b,t)=>(counts[t]||0)>(counts[b]||0)?t:b, traits[0]);
+  const top = topTrait(path);
   const parts = path.map((c,k)=>nOpt(k,c).title).filter(Boolean);
   let title = parts.length ? parts[0] + (parts.length>1 ? ' ' + parts.slice(1).join(', ') : '') : 'Timeline ' + pathCode(path);
   title = title.charAt(0).toUpperCase() + title.slice(1);
@@ -1711,8 +1715,7 @@ const QUALITY = {
 };
 function journeyDescription(path){
   const primary=path.map((c,k)=>LIFE[k].options[c].label.replace(/\.\s+/g,', ').replace(/\.$/,'').toLowerCase());
-  const counts={}; path.forEach((c,k)=>{ const t=LIFE[k].options[c].trait; counts[t]=(counts[t]||0)+1; });
-  const top=Object.keys(QUALITY).reduce((b,t)=>(counts[t]||0)>(counts[b]||0)?t:b, 'heart');
+  const top=topTrait(path);
   const later=SIDE_EVENTS.filter(e=>sideAnswers[e.id]!=null).map(e=>e.options[sideAnswers[e.id]]?.narr).filter(Boolean).slice(0,3).join(' ');
   return `You chose ${primary.join(', ')}. ${QUALITY[top]} ${later} The life you built was not simple or perfect, but it was recognisably yours: a life shaped by what you protected, what you risked, and what you finally learned to say out loud.`.replace(/\s{2,}/g,' ');
 }

@@ -10,6 +10,12 @@ export default async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'POST') {
     return fail(res, 405, 'Method not allowed');
   }
+  // Every call is billed to the Fish Audio account. Browsers say where a request comes from and pages can't fake it,
+  // so other websites can't use this voice. Scripts can still call it: the spending cap in Fish Audio is the real limit.
+  const site = req.headers && req.headers['sec-fetch-site'];
+  if (site && site !== 'same-origin' && site !== 'none') {
+    return fail(res, 403, 'Forbidden');
+  }
 
   const key = process.env.FISH_AUDIO_API_KEY;
   const voiceId = process.env.FISH_AUDIO_MODEL_ID || process.env.FISH_AUDIO_VOICE_ID;

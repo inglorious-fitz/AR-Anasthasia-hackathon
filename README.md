@@ -135,7 +135,7 @@ Orbiting the camera needs a right-drag, so it is only available with a mouse.
 
 - A recent browser with WebGL and hardware acceleration
 - An internet connection (three.js and the fonts load from CDNs)
-- [Node.js](https://nodejs.org) 18 or newer, only for the narrator voice
+- [Node.js](https://nodejs.org) 20.19 or newer (22.7 or newer on the 22 line), only for the narrator voice
 
 
 1. Create a `.env` (or `env`) file in the project root. See [Configuration](#configuration).
@@ -153,7 +153,15 @@ Orbiting the camera needs a right-drag, so it is only available with a mouse.
 
 3. Open <http://localhost:3000> and turn on **Voice** in the top-right corner.
 
-To try it on a phone, open `http://<your-computer's-IP>:3000` on a device on the same Wi-Fi. The server never serves private files: the `env` / `.env` file with your API key, and any dotfile or dot-folder such as `.git` or `.claude`, answer *404 Not found*. It reads the key from disk only when it starts.
+To try it on a phone, open `http://<your-computer's-IP>:3000` on a device on the same Wi-Fi. The server never serves private files: it sends only the page's own file types, and the `env` / `.env` file with your API key, and any dotfile or dot-folder such as `.git` or `.claude`, answer *404 Not found*. It reads the key from disk only when it starts.
+
+### Tests
+
+```bash
+node --test
+```
+
+They check that every one of the 288 lives gets a headline and a complete ending, that the local server never serves private files, and that the voice refuses calls from other websites.
 
 ## Configuration
 
@@ -173,6 +181,7 @@ The project is ready for [Vercel](https://vercel.com): the static files are serv
 1. In the Vercel dashboard, open **Project → Settings → Environment Variables**.
 2. Add `FISH_AUDIO_API_KEY` and `FISH_AUDIO_MODEL_ID` (or `FISH_AUDIO_VOICE_ID`).
 3. Redeploy so the new variables take effect.
+4. Every voice line is billed to your Fish Audio account, and the site is public. Set a spending limit in your Fish Audio account, and add a rate limit for `/api/tts` under **Project → Firewall**. The endpoint refuses calls from other websites, but a script can still call it.
 
 On Vercel the voice reads its key only from these variables, never from a file. [`.vercelignore`](.vercelignore) keeps `env`, `.env` and `.claude` out of every upload, so the key can never end up as a public file on the site.
 
@@ -192,6 +201,7 @@ On Vercel the voice reads its key only from these variables, never from a file. 
 ├── api/
 │   └── tts.js        Serverless endpoint that streams text to Fish Audio and returns MP3
 ├── server.mjs        Local dev server: static files (never private ones) plus /api/tts
+├── tests/            node --test: story endings, private files, voice endpoint
 └── .vercelignore     Keeps the env file out of Vercel uploads
 ```
 

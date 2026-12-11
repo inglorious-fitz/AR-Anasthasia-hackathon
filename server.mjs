@@ -1,6 +1,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pipeline } from 'node:stream';
 import ttsHandler from './api/tts.js';
 
 // Load .env (or a file named just env) without needing external packages
@@ -28,7 +29,7 @@ const MIME = {
 http.createServer(async (req, res) => {
   if (req.url === '/api/tts' || req.url.startsWith('/api/tts?')) {
     let raw = '';
-    if (req.method === 'POST') for await (const chunk of req) raw += chunk;
+    try { if (req.method === 'POST') for await (const chunk of req) raw += chunk; } catch { return; }   // the caller left mid-upload
     try { req.body = raw ? JSON.parse(raw) : {}; } catch { req.body = {}; }
     res.status = (code) => { res.statusCode = code; return res; };
     res.json = (obj) => {
@@ -44,14 +45,17 @@ http.createServer(async (req, res) => {
   let filePath = '';
   try { filePath = path.join(root, decodeURIComponent(urlPath)); } catch {}
   const rel = filePath ? path.relative(root, filePath) : '..';
-  // never serve anything outside the project, dotfiles/folders (.git, .env, .claude) or the env file with the API key
-  const hidden = rel.startsWith('..') || path.isAbsolute(rel) ||
+  // never serve anything outside the project, dotfiles/folders (.git, .env, .claude) or the env file with the API key.
+  // Only the page's own file types are served, and no ':' (on Windows "env::$DATA" is another name for env).
+  const hidden = rel.startsWith('..') || path.isAbsolute(rel) || rel.includes(':') || !MIME[path.extname(rel)] ||
     rel.split(/[\\/]/).some(seg => seg.startsWith('.') || seg.toLowerCase() === 'env');
-  if (!hidden && fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
-    res.setHeader('Content-Type', MIME[path.extname(filePath)] || 'application/octet-stream');
+  let stat = null;
+  if (!hidden) try { stat = fs.statSync(filePath); } catch {}
+  if (stat && stat.isFile()) {
+    res.setHeader('Content-Type', MIME[path.extname(filePath)]);
     res.setHeader('Accept-Ranges', 'bytes');
     // byte ranges, so looping and seeking video works the way it does on a real host
-    const size = fs.statSync(filePath).size;
+    const size = stat.size;
     const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
     if (range && (range[1] || range[2])) {
       let start = range[1] ? Number(range[1]) : size - Number(range[2]);
@@ -61,10 +65,11 @@ http.createServer(async (req, res) => {
       res.statusCode = 206;
       res.setHeader('Content-Range', `bytes ${start}-${end}/${size}`);
       res.setHeader('Content-Length', end - start + 1);
-      return fs.createReadStream(filePath, { start, end }).pipe(res);
+      return pipeline(fs.createReadStream(filePath, { start, end }), res, () => {});
     }
     res.setHeader('Content-Length', size);
-    fs.createReadStream(filePath).pipe(res);
+    // pipeline, not pipe: it closes the file when the browser cancels, and a read error can't crash the server
+    pipeline(fs.createReadStream(filePath), res, () => {});
   } else {
     res.statusCode = 404;
     res.end('Not found');
