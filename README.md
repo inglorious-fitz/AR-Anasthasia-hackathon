@@ -68,7 +68,7 @@ UNLIVED's answer: a world where the roads not taken don't disappear.
 - Hover any node or answer for the full text: what each road found, what it cost, and the future it opens.
 - Consequences are labelled with the choices that unlock them, and the final node lists the four endings with the choices that lead to each.
 - The road of your last completed life is marked in gold.
-- A looping background video that crossfades into its own first frame at the end of every loop.
+- A restrained violet atmosphere with native-scroll reveals and a subtle depth indicator.
 - In the game it opens over the throne scene, which keeps running and playing music behind it. **Back to the game** or `Esc` closes it, whether the game runs on a server or straight from the file.
 
 ### Saved progress
@@ -179,7 +179,7 @@ The project is ready for [Vercel](https://vercel.com): the static files are serv
 ## Accessibility and browser support
 
 - Works in recent versions of Chrome, Edge, Firefox and Safari with WebGL and hardware acceleration enabled. Sound on is recommended.
-- Respects `prefers-reduced-motion`: camera moves and the finale are shortened, and the Nexus of Lives background video stays still.
+- Respects `prefers-reduced-motion`: camera moves and the finale are shortened, and the Nexus of Lives reveals are shown without motion.
 - Choices, observer mode and the chart can all be used from the keyboard. The chart's nodes are buttons with expanded and collapsed states for screen readers.
 
 ## Credits

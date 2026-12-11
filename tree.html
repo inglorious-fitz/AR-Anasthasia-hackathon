@@ -6,55 +6,55 @@
 <title>Nexus of Lives</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Saira+Condensed:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Zen+Dots&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* UNLIVED · Nexus of Lives
    A visual-novel style flowchart gallery of every question in the story.
-   One pulsing emerald-and-amber spine; each decision is a node on it. Click a node
+   One pulsing blue-violet spine; each decision is a node on it. Click a node
    to fork it into every answer, click again to fold it back. Hover for the full text. */
 :root{
   color-scheme:dark;
-  --bg:#030805; --ink:#eef6ec; --dim:#a6b8a5; --faint:#6b7f6c;
-  --blue:#2fbf71; --cyan:#8be28b; --violet:#1f9e63; --purple:#c9d94a;
-  --gold:#ffc76a; --glass:rgba(4,14,9,.78); --edge:rgba(47,191,113,.28);
-  --display:'Zen Dots',system-ui,sans-serif;--hud:'Chakra Petch',system-ui,sans-serif;--tech:'Space Mono',ui-monospace,monospace;--body:'Saira Condensed','Arial Narrow',sans-serif;
+  --bg:#06040d; --ink:#efe9ff; --dim:#a79fc4; --faint:#6f6890;
+  --blue:#4d8dff; --cyan:#62d6ff; --violet:#9b5cff; --purple:#d27bff;
+  --gold:#ffc76a; --glass:rgba(16,12,36,.78); --edge:rgba(140,120,255,.28);
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --mono:'Space Mono',ui-monospace,Menlo,Consolas,monospace;
   --spine-x:50%;
 }
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--serif);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
 
-/* background video + dark scrim so the text stays readable. Two copies of the clip take turns: as one nears
-   its end it swells, brightens and dissolves on top while the other, already playing from the first frame
-   underneath, settles into place. The incoming copy is fully opaque the whole time, so there is no dark dip. */
-.bgwrap{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#030805;--fade:2.2s}
-.bgvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;will-change:opacity,transform;
-  transition:opacity var(--fade) cubic-bezier(.45,0,.25,1),transform var(--fade) cubic-bezier(.22,.61,.36,1),filter var(--fade) cubic-bezier(.45,0,.25,1)}
-.bgvid.live{opacity:1}
-.bgvid.from{transform:scale(1.07);transition:none}
-.bgvid.out{z-index:1;opacity:0;transform:scale(1.14);filter:blur(8px) brightness(1.3)}
+/* starfield + vignette, purely decorative */
 .sky{position:fixed;inset:0;pointer-events:none;z-index:0;
   background:
-    radial-gradient(ellipse 85% 70% at 50% 45%,rgba(3,8,5,.30),rgba(3,8,5,.72) 100%),
-    linear-gradient(180deg,rgba(3,8,5,.55),rgba(3,8,5,.38) 40%,rgba(3,8,5,.62))}
-.sky::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(160,230,170,.035) 0 1px,transparent 1px 3px)}
+    radial-gradient(ellipse 80% 50% at 50% -10%,rgba(90,70,220,.28),transparent 70%),
+    radial-gradient(ellipse 60% 40% at 50% 110%,rgba(160,70,255,.18),transparent 70%),
+    radial-gradient(1px 1px at 12% 22%,#fff8 50%,transparent 51%),
+    radial-gradient(1px 1px at 78% 14%,#fff6 50%,transparent 51%),
+    radial-gradient(1px 1px at 34% 66%,#fff5 50%,transparent 51%),
+    radial-gradient(1px 1px at 88% 58%,#fff7 50%,transparent 51%),
+    radial-gradient(1px 1px at 56% 88%,#fff5 50%,transparent 51%),
+    radial-gradient(1px 1px at 6% 80%,#fff6 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 66% 38%,#cfc2ff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 24% 44%,#a9d8ff 50%,transparent 51%)}
+.sky::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(180,160,255,.05) 0 1px,transparent 1px 3px)}
 
 /* ---------- header ---------- */
 header{position:relative;z-index:2;text-align:center;padding:56px 16px 18px;max-width:900px;margin:0 auto}
-.archive{font:500 12px/1.4 var(--tech);letter-spacing:0.13em;color:var(--cyan);opacity:.85}
-/* title: champagne gold warming into ivory silver */
-h1{margin:10px 0 6px;font:400 clamp(2rem,6.4vw,3.8rem)/1.1 var(--display);letter-spacing:.08em;color:#f3e3c3;
-  background:linear-gradient(90deg,#e8cf9e,#f7e7ce 30%,#fffdf4 52%,#d9dbe0 72%,#f1dcb4);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-  filter:drop-shadow(0 0 18px rgba(247,231,206,.35)) drop-shadow(0 0 2px rgba(255,253,244,.4))}
-.sub{font:italic 400 clamp(1.1rem,2.2vw,1.3rem)/1.45 var(--body);color:var(--dim);margin:0 auto;max-width:560px}
-.stats{margin:18px 0 0;font:400 12px/1.6 var(--tech);letter-spacing:0.08em;color:var(--faint);text-transform:uppercase}
+.archive{font:400 12px/1.4 var(--mono);letter-spacing:.24em;color:var(--cyan);opacity:.85}
+h1{margin:10px 0 6px;font:600 clamp(2.6rem,8vw,5rem)/1 var(--serif);letter-spacing:.08em;
+  background:linear-gradient(90deg,var(--cyan),var(--violet) 55%,var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 22px rgba(130,100,255,.45))}
+.sub{font:italic 500 clamp(1.1rem,2.4vw,1.4rem)/1.35 var(--serif);color:var(--dim);margin:0 auto;max-width:560px}
+.stats{margin:18px 0 0;font:400 12px/1.6 var(--mono);letter-spacing:.14em;color:var(--faint);text-transform:uppercase}
 .stats b{color:var(--ink);font-weight:700}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-top:22px}
-.tbtn{font:600 11px/1 var(--hud);letter-spacing:.16em;text-transform:uppercase;padding:11px 16px;border:1px solid var(--edge);border-radius:2px;color:var(--ink);background:rgba(47,191,113,.10);transition:background .2s,border-color .2s,box-shadow .2s}
-.tbtn:hover,.tbtn:focus-visible{background:rgba(47,191,113,.22);border-color:var(--violet);box-shadow:0 0 18px rgba(47,191,113,.35);outline:none}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin-top:16px;font:400 11px/1.4 var(--tech);letter-spacing:0.06em;color:var(--dim);text-transform:uppercase}
+.tbtn{font:700 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;padding:11px 16px;border:1px solid var(--edge);border-radius:2px;color:var(--ink);background:rgba(80,60,200,.10);transition:background .2s,border-color .2s,box-shadow .2s}
+.tbtn:hover,.tbtn:focus-visible{background:rgba(110,80,255,.22);border-color:var(--violet);box-shadow:0 0 18px rgba(130,90,255,.35);outline:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin-top:16px;font:400 11px/1.4 var(--mono);letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
 .legend span{display:inline-flex;align-items:center;gap:8px}
 .lg-orb{width:12px;height:12px;border-radius:50%;border:2px solid var(--cyan);box-shadow:0 0 8px var(--blue)}
 .lg-dia{width:9px;height:9px;transform:rotate(45deg);border:2px solid var(--purple);box-shadow:0 0 8px var(--violet)}
@@ -68,8 +68,8 @@ h1{margin:10px 0 6px;font:400 clamp(2rem,6.4vw,3.8rem)/1.1 var(--display);letter
     linear-gradient(180deg,transparent 0 40%,rgba(255,255,255,.95) 50%,transparent 60% 100%) 0 0/100% 420px repeat-y,
     linear-gradient(180deg,var(--blue),var(--violet),var(--cyan),var(--purple),var(--blue)) 0 0/100% 900px repeat-y;
   animation:flow 6s linear infinite,pulse 2.6s ease-in-out infinite;
-  box-shadow:0 0 10px var(--blue),0 0 26px rgba(31,158,99,.7)}
-.spine i::after{content:"";position:absolute;inset:0 -10px;border-radius:12px;background:linear-gradient(180deg,rgba(47,191,113,.25),rgba(31,158,99,.25));filter:blur(10px);animation:pulse 2.6s ease-in-out infinite reverse}
+  box-shadow:0 0 10px var(--blue),0 0 26px rgba(155,92,255,.7)}
+.spine i::after{content:"";position:absolute;inset:0 -10px;border-radius:12px;background:linear-gradient(180deg,rgba(77,141,255,.25),rgba(155,92,255,.25));filter:blur(10px);animation:pulse 2.6s ease-in-out infinite reverse}
 @keyframes flow{to{background-position:0 420px,0 900px}}
 @keyframes pulse{0%,100%{opacity:.6;filter:brightness(.85)}50%{opacity:1;filter:brightness(1.35)}}
 
@@ -81,45 +81,45 @@ h1{margin:10px 0 6px;font:400 clamp(2rem,6.4vw,3.8rem)/1.1 var(--display);letter
 /* node orb (major decisions) */
 .node{grid-column:2;justify-self:center;position:relative;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;outline:none;transition:transform .25s}
 .node .orb{position:relative;width:100%;height:100%;border-radius:50%;display:grid;place-items:center;
-  background:radial-gradient(circle at 50% 40%,#0f2a1a,#04100a 70%);
+  background:radial-gradient(circle at 50% 40%,#1b1442,#0a0718 70%);
   border:2px solid transparent;
   background-clip:padding-box;
-  box-shadow:0 0 0 2px rgba(139,226,139,.9),0 0 18px rgba(47,191,113,.7),0 0 38px rgba(31,158,99,.45),inset 0 0 18px rgba(47,191,113,.4);
-  font:600 1.35rem/1 var(--hud);letter-spacing:.04em;color:var(--ink);transition:background .35s,box-shadow .35s}
-.node::before,.node::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(139,226,139,.55);animation:halo 2.6s ease-out infinite;pointer-events:none}
-.node::after{animation-delay:1.3s;border-color:rgba(201,217,74,.55)}
+  box-shadow:0 0 0 2px rgba(98,214,255,.9),0 0 18px rgba(77,141,255,.7),0 0 38px rgba(155,92,255,.45),inset 0 0 18px rgba(120,90,255,.4);
+  font:600 1.35rem/1 var(--serif);letter-spacing:.04em;color:var(--ink);transition:background .35s,box-shadow .35s}
+.node::before,.node::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(98,214,255,.55);animation:halo 2.6s ease-out infinite;pointer-events:none}
+.node::after{animation-delay:1.3s;border-color:rgba(210,123,255,.55)}
 @keyframes halo{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.45);opacity:0}}
 .node:hover,.node:focus-visible{transform:scale(1.08)}
 .node:focus-visible .orb{box-shadow:0 0 0 2px #fff,0 0 22px var(--cyan),0 0 44px var(--violet)}
-.node[aria-expanded="true"] .orb{background:radial-gradient(circle at 50% 35%,#3fcf85,#1c7a4a 55%,#0a2e1b);box-shadow:0 0 0 2px #d8f7de,0 0 26px rgba(139,226,139,.9),0 0 60px rgba(31,158,99,.8)}
-.node .pm{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:#0b1d12;border:1px solid var(--edge);display:grid;place-items:center;font:700 13px/1 var(--hud);color:var(--cyan);transition:transform .3s}
+.node[aria-expanded="true"] .orb{background:radial-gradient(circle at 50% 35%,#7c6bff,#4b2bb8 55%,#1d0f52);box-shadow:0 0 0 2px #cfe9ff,0 0 26px rgba(98,214,255,.9),0 0 60px rgba(155,92,255,.8)}
+.node .pm{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:#140f30;border:1px solid var(--edge);display:grid;place-items:center;font:700 13px/1 var(--mono);color:var(--cyan);transition:transform .3s}
 .node[aria-expanded="true"] .pm{transform:rotate(45deg);color:var(--purple)}
 
 /* side events: smaller diamonds */
 .row.side .node{width:38px;height:38px}
-.row.side .node .orb{border-radius:6px;transform:rotate(45deg);font-size:0;box-shadow:0 0 0 2px rgba(201,217,74,.85),0 0 14px rgba(31,158,99,.7),inset 0 0 12px rgba(31,158,99,.35)}
+.row.side .node .orb{border-radius:6px;transform:rotate(45deg);font-size:0;box-shadow:0 0 0 2px rgba(210,123,255,.85),0 0 14px rgba(155,92,255,.7),inset 0 0 12px rgba(155,92,255,.35)}
 .row.side .node::before,.row.side .node::after{border-radius:8px;transform:rotate(45deg);inset:-6px;animation-name:halo-d}
 @keyframes halo-d{0%{transform:rotate(45deg) scale(.85);opacity:.9}100%{transform:rotate(45deg) scale(1.5);opacity:0}}
-.row.side .node[aria-expanded="true"] .orb{background:linear-gradient(135deg,#d9e66a,#7f9a1c);box-shadow:0 0 0 2px #f7f9d0,0 0 22px rgba(201,217,74,.9)}
+.row.side .node[aria-expanded="true"] .orb{background:linear-gradient(135deg,#b06bff,#5a2bd0);box-shadow:0 0 0 2px #f1dcff,0 0 22px rgba(210,123,255,.9)}
 .row.side .node .pm{right:-12px;bottom:-12px;width:18px;height:18px;font-size:11px}
 
 /* caps: origin and the end */
-.row.cap .node .orb{font:700 11px/1 var(--hud);letter-spacing:.14em}
+.row.cap .node .orb{font:700 11px/1 var(--mono);letter-spacing:.14em}
 .row.cap .node::before,.row.cap .node::after{border-color:rgba(255,199,106,.4)}
 
 /* label beside the node */
 .label{cursor:pointer;padding:6px 4px;max-width:420px}
 .row.l .label{grid-column:1;grid-row:1;justify-self:end;text-align:right}
 .row.r .label{grid-column:3;grid-row:1;justify-self:start}
-.kicker{font:500 11px/1.4 var(--tech);letter-spacing:0.10em;color:var(--cyan);text-transform:uppercase}
+.kicker{font:400 11px/1.4 var(--mono);letter-spacing:.18em;color:var(--cyan);text-transform:uppercase}
 .row.side .kicker{color:var(--purple)}
 .row.cap .kicker{color:var(--gold)}
-.chap{font:400 clamp(1.05rem,2vw,1.35rem)/1.25 var(--display);margin:2px 0 3px;transition:color .2s,text-shadow .2s}
-.row.side .chap{font-size:clamp(.95rem,1.7vw,1.12rem)}
-.hint{font:italic 400 1.05rem/1.4 var(--body);color:var(--dim)}
-.req{display:inline-block;margin-top:5px;font:500 10.5px/1.4 var(--tech);letter-spacing:0.04em;color:var(--purple);border:1px dashed rgba(201,217,74,.45);padding:3px 7px;border-radius:2px}
-.label:hover .chap,.row.open .chap{color:#fff;text-shadow:0 0 14px rgba(47,191,113,.8)}
-.age{font:700 12px/1 var(--hud);letter-spacing:.2em;color:var(--faint)}
+.chap{font:600 clamp(1.35rem,2.6vw,1.75rem)/1.15 var(--serif);margin:2px 0 3px;transition:color .2s,text-shadow .2s}
+.row.side .chap{font-size:clamp(1.15rem,2.1vw,1.35rem)}
+.hint{font:italic 500 1rem/1.35 var(--serif);color:var(--dim)}
+.req{display:inline-block;margin-top:5px;font:400 10.5px/1.4 var(--mono);letter-spacing:.08em;color:var(--purple);border:1px dashed rgba(210,123,255,.45);padding:3px 7px;border-radius:2px}
+.label:hover .chap,.row.open .chap{color:#fff;text-shadow:0 0 14px rgba(140,110,255,.8)}
+.age{font:700 12px/1 var(--mono);letter-spacing:.2em;color:var(--faint)}
 .row.l .age{grid-column:3;grid-row:1;justify-self:start;padding-left:6px}
 .row.r .age{grid-column:1;grid-row:1;justify-self:end;padding-right:6px}
 
@@ -128,7 +128,7 @@ h1{margin:10px 0 6px;font:400 clamp(2rem,6.4vw,3.8rem)/1.1 var(--display);letter
 .row.open .branches{grid-template-rows:1fr}
 .br-clip{overflow:hidden;min-height:0}
 .br-inner{position:relative;padding:64px 0 64px}
-.wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;filter:drop-shadow(0 0 4px rgba(139,226,139,.75)) drop-shadow(0 0 10px rgba(31,158,99,.6))}
+.wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;filter:drop-shadow(0 0 4px rgba(98,214,255,.75)) drop-shadow(0 0 10px rgba(155,92,255,.6))}
 .wires .base{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s cubic-bezier(.5,0,.2,1) .15s}
 .row.open .wires .base{stroke-dashoffset:0}
 .wires .spark{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-dasharray:3 22;opacity:0;animation:spark 1.6s linear infinite}
@@ -137,10 +137,10 @@ h1{margin:10px 0 6px;font:400 clamp(2rem,6.4vw,3.8rem)/1.1 var(--display);letter
 @keyframes spark{to{stroke-dashoffset:-25}}
 .wires g{animation:pulse 2.6s ease-in-out infinite}
 
-.qline{display:none;max-width:640px;margin:0 auto 18px;text-align:center;font:italic 400 1.1rem/1.45 var(--body);color:var(--dim);position:relative}
+.qline{display:none;max-width:640px;margin:0 auto 18px;text-align:center;font:italic 500 1.05rem/1.4 var(--serif);color:var(--dim);position:relative}
 .opts{position:relative;display:flex;justify-content:center;align-items:stretch;gap:clamp(14px,3vw,40px);padding:0 8px}
 .opt{position:relative;flex:0 1 260px;padding:16px 16px 14px;border-radius:4px;background:var(--glass);
-  border:1px solid var(--edge);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 0 22px rgba(47,191,113,.10);
+  border:1px solid var(--edge);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 0 22px rgba(110,80,255,.10);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);outline:none;cursor:help;
   opacity:0;transform:translateY(14px) scale(.97);transition:opacity .45s,transform .45s,border-color .2s,box-shadow .2s}
 .row.open .opt{opacity:1;transform:none}
@@ -148,33 +148,33 @@ h1{margin:10px 0 6px;font:400 clamp(2rem,6.4vw,3.8rem)/1.1 var(--display);letter
 .row.open .opt:nth-child(3){transition-delay:.16s}
 .row.open .opt:nth-child(4){transition-delay:.24s}
 .opt::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--blue),var(--violet),var(--purple));opacity:.9}
-.opt:hover,.opt:focus-visible{border-color:rgba(47,191,113,.75);box-shadow:0 0 0 1px rgba(47,191,113,.4),0 0 30px rgba(47,191,113,.45),0 10px 30px rgba(0,0,0,.45)}
-.opt .letter{font:700 11px/1 var(--hud);letter-spacing:.18em;color:var(--cyan)}
-.opt .olabel{font:600 1.25rem/1.2 var(--body);margin:6px 0 4px}
-.opt .glimpse{font:italic 400 1.05rem/1.35 var(--body);color:var(--dim)}
-.opt .leads{margin-top:10px;padding-top:9px;border-top:1px solid rgba(47,191,113,.18);font:400 10.5px/1.5 var(--tech);letter-spacing:0.03em;color:var(--faint)}
+.opt:hover,.opt:focus-visible{border-color:rgba(160,140,255,.75);box-shadow:0 0 0 1px rgba(160,140,255,.4),0 0 30px rgba(120,90,255,.45),0 10px 30px rgba(0,0,0,.45)}
+.opt .letter{font:700 11px/1 var(--mono);letter-spacing:.18em;color:var(--cyan)}
+.opt .olabel{font:600 1.22rem/1.2 var(--serif);margin:6px 0 4px}
+.opt .glimpse{font:italic 500 .98rem/1.35 var(--serif);color:var(--dim)}
+.opt .leads{margin-top:10px;padding-top:9px;border-top:1px solid rgba(140,120,255,.18);font:400 10.5px/1.5 var(--mono);letter-spacing:.06em;color:var(--faint)}
 .opt .leads b{color:var(--ink);font-weight:400}
 .opt .leads .unl{color:var(--purple)}
 .opt.mine{border-color:rgba(255,199,106,.7);box-shadow:0 0 0 1px rgba(255,199,106,.35),0 0 28px rgba(255,180,80,.25)}
 .opt.mine::before{background:linear-gradient(90deg,#ffdf9e,var(--gold),#ff9f45)}
-.opt .badge{position:absolute;top:-10px;right:10px;font:700 9.5px/1 var(--tech);letter-spacing:0.09em;color:#1a1206;background:var(--gold);padding:4px 6px;border-radius:2px;box-shadow:0 0 12px rgba(255,190,90,.6)}
+.opt .badge{position:absolute;top:-10px;right:10px;font:700 9.5px/1 var(--mono);letter-spacing:.16em;color:#1a1206;background:var(--gold);padding:4px 6px;border-radius:2px;box-shadow:0 0 12px rgba(255,190,90,.6)}
 
 /* ---------- tooltip ---------- */
 #tip{position:fixed;z-index:50;left:0;top:0;max-width:min(380px,calc(100vw - 24px));padding:14px 16px 13px;border-radius:4px;
-  background:#07120b;border:1px solid rgba(47,191,113,.45);box-shadow:0 0 0 1px rgba(139,226,139,.12),0 0 34px rgba(47,191,113,.35),0 18px 40px rgba(0,0,0,.6);
+  background:#0c091e;border:1px solid rgba(150,130,255,.45);box-shadow:0 0 0 1px rgba(98,214,255,.12),0 0 34px rgba(110,80,255,.35),0 18px 40px rgba(0,0,0,.6);
   pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
 #tip.show{opacity:1;transform:none}
-#tip .t-k{font:500 10.5px/1.4 var(--tech);letter-spacing:0.10em;text-transform:uppercase;color:var(--cyan)}
-#tip .t-h{font:600 1.25rem/1.2 var(--body);margin:4px 0 6px}
-#tip p{margin:0 0 8px;font:400 1.08rem/1.4 var(--body);color:#d9e6d6}
+#tip .t-k{font:400 10.5px/1.4 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--cyan)}
+#tip .t-h{font:600 1.2rem/1.2 var(--serif);margin:4px 0 6px}
+#tip p{margin:0 0 8px;font:500 1rem/1.42 var(--serif);color:#ddd6f5}
 #tip p:last-child{margin-bottom:0}
-#tip .t-s{font:500 10px/1.4 var(--tech);letter-spacing:0.09em;text-transform:uppercase;color:var(--faint);margin:10px 0 2px}
+#tip .t-s{font:400 10px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin:10px 0 2px}
 #tip .t-q{font-style:italic;color:var(--purple)}
-#tip .t-gain{color:#b8f0b0}
-#tip .t-cost{color:#f0b98a}
+#tip .t-gain{color:#a9e4ff}
+#tip .t-cost{color:#f0b5d8}
 
-footer{position:relative;z-index:1;text-align:center;padding:0 16px 48px;font:400 11px/1.6 var(--tech);letter-spacing:0.08em;color:var(--faint);text-transform:uppercase}
-footer a{color:var(--cyan);text-decoration:none;border-bottom:1px solid rgba(139,226,139,.35)}
+footer{position:relative;z-index:1;text-align:center;padding:0 16px 48px;font:400 11px/1.6 var(--mono);letter-spacing:.14em;color:var(--faint);text-transform:uppercase}
+footer a{color:var(--cyan);text-decoration:none;border-bottom:1px solid rgba(98,214,255,.35)}
 
 /* ---------- narrow screens: spine moves to the left edge ---------- */
 @media (max-width:760px){
@@ -198,12 +198,12 @@ footer a{color:var(--cyan);text-decoration:none;border-bottom:1px solid rgba(139
 
 /* ---------- inside the game: shown over the throne scene, which stays visible (blurred) behind ---------- */
 html.embed,html.embed body{background:transparent}
-html.embed .sky{background-color:rgba(3,8,5,.66)}
+html.embed .sky{background-color:rgba(6,4,13,.66)}
 html.embed header{padding-top:64px}
 .embed-only{display:none}
 html.embed .embed-only{display:inline}
 html.embed .standalone-only{display:none}
-footer .back{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--cyan);border-bottom:1px solid rgba(139,226,139,.35)}
+footer .back{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--cyan);border-bottom:1px solid rgba(98,214,255,.35)}
 </style>
 </head>
 <body>
@@ -214,10 +214,6 @@ if(window.parent !== window && /[?&]embed=1\b/.test(location.search)){
   try{ history.scrollRestoration = 'manual'; }catch(e){}   // a fresh chart always opens at its top
 }
 </script>
-<div class="bgwrap" aria-hidden="true">
-  <video class="bgvid live" src="bg.mp4" autoplay muted playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video>
-  <video class="bgvid" src="bg.mp4" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video>
-</div>
 <div class="sky" aria-hidden="true"></div>
 
 <header>
@@ -245,208 +241,13 @@ if(window.parent !== window && /[?&]embed=1\b/.test(location.search)){
 
 <div id="tip" role="tooltip" aria-hidden="true"></div>
 
-<script>
-/* background video: silent, and handed between two copies so every loop ends in a crossfade back to its own
-   first frame (see .bgwrap). Paused on the first frame for people who prefer reduced motion. */
-(() => {
-  const wrap = document.querySelector('.bgwrap'); if(!wrap) return;
-  const vids = [...wrap.querySelectorAll('video')];
-  vids.forEach(v => { v.muted = true; v.defaultMuted = true; v.volume = 0; });
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ vids.forEach(v => { v.removeAttribute('autoplay'); v.pause(); }); return; }
-
-  let cur = 0, swapping = false, fade = 2.2;
-  const play = v => { const p = v.play(); return p && p.catch ? p.catch(() => {}) : Promise.resolve(); };
-  const setFade = v => {   // shorter clips get a shorter fade, so each copy is on screen longer than it fades
-    if(!isFinite(v.duration) || v.duration <= 0) return;
-    fade = Math.min(2.2, v.duration / 4);
-    wrap.style.setProperty('--fade', fade + 's');
-  };
-
-  function swap(){
-    if(swapping) return; swapping = true;
-    const out = vids[cur], inc = vids[cur ^ 1];
-    if(inc.currentTime > 0.05) inc.currentTime = 0;
-    play(inc).then(() => {
-      inc.classList.add('from', 'live');           // opaque, slightly enlarged, underneath the outgoing copy
-      out.classList.replace('live', 'out');        // outgoing swells and dissolves on top
-      void inc.offsetWidth;
-      requestAnimationFrame(() => inc.classList.remove('from'));   // incoming eases back to full frame
-      cur ^= 1;
-      setTimeout(() => {
-        out.classList.remove('out'); out.pause(); out.currentTime = 0;   // parked on frame one for next time
-        swapping = false;
-      }, fade * 1000 + 120);
-    });
-  }
-
-  vids.forEach((v, i) => {
-    v.addEventListener('loadedmetadata', () => setFade(v));
-    v.addEventListener('timeupdate', () => {
-      // start early enough that the outgoing copy is still moving for the whole fade
-      if(i === cur && isFinite(v.duration) && v.currentTime >= v.duration - fade - 0.35) swap();
-    });
-    v.addEventListener('ended', () => { if(i === cur) swap(); });   // safety net if timeupdate came too late
-  });
-  if(vids[0].readyState >= 1) setFade(vids[0]);
-
-  const go = () => play(vids[cur]);
-  go();
-  document.addEventListener('visibilitychange', () => { if(!document.hidden) go(); });
-  addEventListener('pointerdown', go, {once:true});
-})();
-</script>
+<script src="story.js"></script>
 <script src="timelines.js"></script>
 <script>
 {
-/* ---------- story data (copied verbatim from LIFE / SIDE_EVENTS in index.html) ---------- */
-const LIFE = [
- { age:17, chapter:'The First Compromise', major:true,
-   q:'Two acceptance letters lie on the kitchen table. One is for the thing you love. One is for the thing your family prays you’ll choose. And underneath both, a quieter voice whispers: neither.',
-   options:[
-    { label:'Study what you love — art', glimpse:'a painter with paint under every nail', trait:'bold',
-      narr:'You chose the thing that makes your heart loud. The money will be thin for a long time. But you will never once wonder who you are.',
-      found:'You became the painter. Your first exhibition was in a café with six chairs, and you cried when a stranger bought the smallest canvas.',
-      cost:'Rent was a constant ache. You missed your sister’s wedding because you couldn’t afford the flight, and painted her a gift instead.',
-      quote:'You were poor in everything except a reason to wake up.' },
-    { label:'Study what’s safe — medicine', glimpse:'a doctor with steady, tired hands', trait:'safe',
-      narr:'You chose the safe road, and it was steep anyway. Long nights, borrowed sleep. One day a stranger will live because you were there.',
-      found:'You became a doctor. You held the hands of hundreds of strangers in their worst hour, and some of them still send you cards.',
-      cost:'You stopped drawing in your second year. Sometimes, in the margin of a patient chart, your pen still sketches a bird without asking.',
-      quote:'You saved so many lives that you forgot to live your own.' },
-    { label:'Take neither — go see the world', glimpse:'a wanderer with a passport full of stamps', trait:'free',
-      narr:'You folded both letters into a paper boat and bought a one-way ticket. Your mother didn’t speak to you for a month. The world spoke to you every day.',
-      found:'You slept on rooftops, learned four languages badly and one perfectly, and met strangers who became your family.',
-      cost:'You never had a place that was yours. At thirty you had a thousand friends and nobody who knew your middle name.',
-      quote:'You saw the whole world, and the world never once saw you stay.' }
-   ]},
- { age:19, chapter:'The Night You Choose', major:false,
-   q:'2:07 a.m. Your best friend is on the phone, voice breaking. They need you — six hours away by train. The exam that decides your scholarship is at nine.',
-   options:[
-    { label:'Get on the night train', glimpse:'a friend who never forgot that night', trait:'heart',
-      narr:'You missed the exam. But years from now, at your lowest, the person you rode through the night for will be the one standing at your door.',
-      found:'You sat with them on a hospital floor until sunrise. They told you, years later, that you were the reason they stayed.',
-      cost:'You failed the exam and lost the scholarship. A whole year went into catching up, and you were bitter about it longer than you admit.',
-      quote:'Some grades are written on paper. Others are written on people.' },
-    { label:'Stay and sit the exam', glimpse:'a perfect score, and a silence', trait:'safe',
-      narr:'You passed with distinction. Your friend said it was fine. It was not fine. Something between you went quiet, and neither of you ever named it.',
-      found:'You aced it. The scholarship opened doors you didn’t even know were there.',
-      cost:'Your friend stopped calling. Ten years later you saw their wedding photos online. You weren’t invited, and you understood why.',
-      quote:'You got the answer right and the question wrong.' }
-   ]},
- { age:24, chapter:'The Price of Leaving', major:true,
-   q:'An email arrives from across the ocean: the job you have worked your whole life for. Everyone you love lives here.',
-   options:[
-    { label:'Take it. Leave.', glimpse:'a city of strangers that slowly became home', trait:'bold',
-      narr:'You packed your life into two suitcases. The first winter was the loneliest of your life. By the second, the barista at the corner café knew your name.',
-      found:'You built the career people write articles about, and learned you could survive anything alone.',
-      cost:'Your grandmother died while you were on a layover. You heard the news in an airport, holding a coffee you never drank.',
-      quote:'Distance is measured in miles. Absence is measured in funerals.' },
-    { label:'Stay with the people you love', glimpse:'Sunday dinners that never stopped', trait:'heart',
-      narr:'You turned it down. Some nights you open that email just to read it again. But on Sundays the table is full, and your chair is never empty.',
-      found:'You were there for every birthday, every crisis, every ordinary Tuesday. Your nieces think you hung the moon.',
-      cost:'You watched people with half your talent become the names you once dreamed of. You clapped for them, and went home quiet.',
-      quote:'You stayed for everyone, and kept wondering who you would have been if you had gone.' }
-   ]},
- { age:28, chapter:'The Price of Staying', major:true,
-   q:'Someone you love asks you to build a life together. You love them. You’re just not sure you’re ready to be sure.',
-   options:[
-    { label:'Say yes', glimpse:'a home with two names on the door', trait:'heart',
-      narr:'You said yes before your fear could finish its sentence. It will not always be easy. But you will never again wake up alone in the dark.',
-      found:'You married them under fairy lights in a friend’s backyard. Thirty years later they still make your tea exactly right.',
-      cost:'You gave up the version of you that belonged to no one. Some nights you missed that stranger, then felt guilty for missing them.',
-      quote:'Love is not finding the right person. It is choosing them again every morning.' },
-    { label:'Ask them to wait', glimpse:'a love put on pause', trait:'safe',
-      narr:'You asked for time. They gave it to you — and then they gave their heart to someone else. You wish them well. You mostly mean it.',
-      found:'You took the time you needed and found yourself first. When love came around again, you were finally ready to hold it.',
-      cost:'By the time you were sure, they were gone. You still keep a voicemail from them that you have never deleted.',
-      quote:'“Not yet” is a door that sometimes only opens once.' },
-    { label:'Walk away', glimpse:'freedom, and an empty passenger seat', trait:'free',
-      narr:'You chose freedom. Every room, every decision, every silence became yours alone. Most days, it is enough.',
-      found:'Nothing held you back. You moved cities on a whim and built a life without a single compromise.',
-      cost:'At fifty you realised you had never let anyone close enough to hurt you — or to truly know you.',
-      quote:'You guarded your heart so well that nothing ever reached it.' }
-   ]},
- { age:35, chapter:'The Cost of Success', major:false,
-   q:'There is an idea that will not leave you alone. Chasing it means betting everything you have saved, and walking out of a safe, steady job.',
-   options:[
-    { label:'Take the leap', glimpse:'a dream with your name on the door', trait:'bold',
-      narr:'You bet on yourself. Some years you will eat noodles for dinner and wonder what you have done. But every failure and every win will be yours.',
-      found:'It nearly broke you, twice. The third time it worked, and you built something that outlived all your doubts.',
-      cost:'Your savings vanished in two years. One night you sat in a parked car for an hour because you couldn’t face going inside.',
-      quote:'The cliff was terrifying. The view from never jumping would have been worse.' },
-    { label:'Stay safe', glimpse:'a steady paycheck and a quiet “what if”', trait:'safe',
-      narr:'You kept the steady job. The bills are always paid. And in a drawer, the notebook full of your idea waits patiently, like an old dog.',
-      found:'Your family never worried about money. You took them on holidays and paid for your parents’ new roof.',
-      cost:'Ten years later someone else built your idea. You saw it on the news and turned the television off.',
-      quote:'Safety is a beautiful house with no windows.' }
-   ]},
- { age:47, chapter:'The Last Duty', major:true,
-   q:'Your mother is ill. The doctors say months, maybe a year. Your career has never been higher, and the next promotion is yours if you stay.',
-   options:[
-    { label:'Step away and care for her', glimpse:'afternoons by a window, holding her hand', trait:'heart',
-      narr:'You walked away from the corner office to sit beside a hospital bed. She taught you her recipes in those months. You wrote every one of them down.',
-      found:'You had a whole year of mornings with her. She told you who she was before she was your mother.',
-      cost:'Your career never quite recovered. Younger names filled the rooms you had built.',
-      quote:'Nobody at the end of their life wishes for one more day at the office.' },
-    { label:'Keep climbing, send money', glimpse:'a corner office, and a call that came too late', trait:'bold',
-      narr:'You paid for the best doctors and the best room. You called every evening. And one evening you called, and nobody picked up.',
-      found:'You reached the top of your field. Your name is on a building.',
-      cost:'You were in a meeting when she passed. Her last words were a question: whether you were on your way.',
-      quote:'You gave her everything money could buy, except the one thing she asked for.' }
-   ]},
- { age:63, chapter:'The Open Door', major:true,
-   q:'A message from an old friend you hurt, decades ago. Just three words: “Can we talk?”',
-   options:[
-    { label:'Call them and say sorry', glimpse:'two old friends laughing like teenagers', trait:'heart',
-      narr:'Your voice shook. So did theirs. Forty years of silence fell apart in four minutes, and you laughed as if no time had passed at all.',
-      found:'You met for coffee, then every week. The last years of your life had an old friend in them, and that changed everything.',
-      cost:'Saying sorry meant admitting you had been wrong for forty years. Your pride took a long time to forgive you.',
-      quote:'It is never too late to say it. It is only too late when one of you is gone.' },
-    { label:'Let the past stay buried', glimpse:'an unopened message, forever', trait:'safe',
-      narr:'You let the message sit. The next spring you learned they had passed. Their family said they kept a photo of the two of you on their desk.',
-      found:'You kept your peace, your version of the story, and your pride.',
-      cost:'They died the next spring. You sat with the unopened message for a long, long time.',
-      quote:'Silence feels safe, until it becomes permanent.' }
-   ]}
-];
-const SIDE_EVENTS = [
-  {id:'first-studio', age:18, chapter:'Your Sister’s Future', requires:{choice:{chapter:0, value:0}}, q:'Your family asks you to abandon art for one year and take a paying job. The money would prevent your sister from leaving school. What do you do?', options:[
-    {label:'Take the job and keep painting at night', glimpse:'a life divided between duty and the canvas', narr:'You took the job. It saved your sister’s place, but the years afterward were built around a promise that nobody else remembered making.'},
-    {label:'Refuse and protect the life you chose', glimpse:'a door closed on the family table', narr:'You protected the work. Your sister stayed angry for years, and success never completely paid for that silence.'}
-  ]},
-  {id:'first-clinic', age:18, chapter:'The Signature', requires:{choice:{chapter:0, value:1}}, q:'A senior doctor asks you to sign off on a mistake made by someone powerful. Reporting it could end your training. What do you do?', options:[
-    {label:'Report it', glimpse:'a career nearly ended before it began', narr:'You reported it. You lost the placement, but years later people trusted your name because of the choice you made when nobody was watching.'},
-    {label:'Sign and stay quiet', glimpse:'a clean record with a mark beneath it', narr:'You stayed. The patient recovered, but the knowledge that you had protected your future stayed with you longer than the promotion did.'}
-  ]},
-  {id:'friend-promise', age:22, chapter:'The Shared Risk', requires:{choice:{chapter:1, value:0}}, q:'Your friend has rebuilt their life and asks you to join a risky venture. It could make both of you independent, or leave you both broke. What do you say?', options:[
-    {label:'Risk it together', glimpse:'two names on an uncertain lease', narr:'You risked your savings on the friendship. It failed first, then taught you both how to build something without pretending it was safe.'},
-    {label:'Keep the friendship separate from money', glimpse:'love protected from the ledger', narr:'You protected the friendship from the business. It survived, but a part of you always wondered what the two of you might have made.'}
-  ]},
-  {id:'friend-gallery', age:39, chapter:'The Gallery Offer', requires:{choice:{chapter:1, value:0}, side:{id:'friend-promise', value:0}}, q:'Twenty years later, your friend offers you a place in their new art gallery. The gallery is struggling and your own career is stable. What do you do?', options:[
-    {label:'Leave my job and save it with them', glimpse:'a second beginning built on an old promise', narr:'You kept the promise in the most expensive way possible. The gallery survived, and your life changed direction because you chose a person over a safe title.'},
-    {label:'Invest money, but keep my own life', glimpse:'help offered without surrendering the road', narr:'You helped without disappearing into their dream. The friendship survived the boundary, though neither of you got exactly what you once imagined.'}
-  ]},
-  {id:'ocean-return', age:26, chapter:'The Family Business', requires:{choice:{chapter:2, value:0}}, q:'Your family asks you to return permanently to run the small business that supported you growing up. The offer abroad has just become permanent. What do you choose?', options:[
-    {label:'Return and take responsibility', glimpse:'a future exchanged for a family name', narr:'You returned. The business survived, and so did the family, but sometimes you caught yourself measuring the life you saved against the life you left.'},
-    {label:'Stay abroad and send what I can', glimpse:'love carried across an ocean', narr:'You stayed. Money solved some problems; distance became the one it could not.'}
-  ]},
-  {id:'shared-home', age:31, chapter:'Two Careers, One Home', requires:{choice:{chapter:3, value:0}}, q:'Your partner is offered a life-changing job in another country. Your own work is finally becoming successful. Whose opportunity do you choose?', options:[
-    {label:'Follow them and start again', glimpse:'love carried into an unfamiliar city', narr:'You followed. The relationship deepened, but the version of your career that might have existed there became one of your private ghosts.'},
-    {label:'Ask them to stay for my chance', glimpse:'a love tested by the shape of ambition', narr:'They stayed. You became successful, and years later you had to ask whether success was worth making someone else smaller.'}
-  ]},
-  {id:'idea-debt', age:39, chapter:'The Investor’s Price', requires:{choice:{chapter:4, value:0}}, q:'An investor offers enough money to make the idea enormous, but wants you to remove the people who helped you begin. What do you do?', options:[
-    {label:'Take the deal and pay everyone out', glimpse:'success with fewer chairs around the table', narr:'You took the deal. The company grew, and every celebration had one fewer person who remembered the beginning.'},
-    {label:'Refuse and stay small together', glimpse:'a slower life with the first names still there', narr:'You refused. The idea stayed smaller, but the people who built it with you still recognised the life it became.'}
-  ]},
-  {id:'mother-recipe', age:52, chapter:'The House She Left', requires:{choice:{chapter:5, value:0}}, q:'After your mother dies, you discover she left her house to you and your estranged sibling together. Selling it would solve your debts. Keeping it would force a conversation. What do you do?', options:[
-    {label:'Sell it and divide everything fairly', glimpse:'an ending made clean by paperwork', narr:'You sold the house. Nobody could accuse you of cheating, but fairness did not feel the same as forgiveness.'},
-    {label:'Keep it and try to repair the family', glimpse:'old rooms opened to an old wound', narr:'You kept the house long enough for the family to speak honestly. The repair was incomplete, but it was real.'}
-  ]},
-  {id:'last-chair', age:58, chapter:'The Guardian’s Choice', requires:{choice:{chapter:1, value:0}}, q:'The friend you once took the night train for asks you to become the legal guardian of their child. You are older, tired, and the child has other relatives. What do you decide?', options:[
-    {label:'Say yes and rearrange my life', glimpse:'an unexpected final responsibility', narr:'You said yes. Your last chapter became difficult and noisy and full of a love you had not planned for.'},
-    {label:'Say no, but remain present', glimpse:'care with a boundary around it', narr:'You said no to guardianship and yes to being there. It was not the heroic answer, but it was an honest one.'}
-  ]}
-];
+/* ---------- story data (story.js) ---------- */
+const LIFE = window.UNLIVED_LIFE;
+const SIDE_EVENTS = window.UNLIVED_SIDE_EVENTS;
 const NARR = window.UNLIVED_NARRATIVE || {options:[], headline:[]};
 
 const $ = s => document.querySelector(s);
@@ -628,7 +429,7 @@ function drawWires(row){
   svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const gid = 'g' + row.querySelector('.branches').id;
   let out = `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="${H}">
-    <stop offset="0" stop-color="#8be28b"/><stop offset=".45" stop-color="#2fbf71"/><stop offset=".75" stop-color="#1f9e63"/><stop offset="1" stop-color="#c9d94a"/></linearGradient></defs><g>`;
+    <stop offset="0" stop-color="#62d6ff"/><stop offset=".45" stop-color="#4d8dff"/><stop offset=".75" stop-color="#9b5cff"/><stop offset="1" stop-color="#d27bff"/></linearGradient></defs><g>`;
   const path = (d, mine) => `<path class="base${mine?' mine':''}" pathLength="1" stroke="url(#${gid})" d="${d}"/><path class="spark" d="${d}"/>`;
   cards.forEach(c => {
     const b = boxIn(c, inner), mine = c.classList.contains('mine');
