@@ -37,6 +37,8 @@
 
 **UNLIVED** is an interactive 3D story built for the Anastasia hackathon. You walk one man's life from age 17 to 63 and make seven decisions along the way. The answers you don't pick are kept: each one splits off as a glowing timeline of its own and keeps growing into a life he never lived.
 
+The live site is available at <https://unlived-chi.vercel.app/>.
+
 When the walk ends he sits on a throne at the edge of an endless dark, and a tree of all **288 possible lives** grows out of it. His own road is traced in gold; every other branch is a life you can open and read, down to its ending.
 
 ## Problem statement
