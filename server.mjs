@@ -18,6 +18,7 @@ const MIME = {
   '.json': 'application/json',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
+  '.mp3': 'audio/mpeg',
   '.svg': 'image/svg+xml'
 };
 
@@ -36,8 +37,9 @@ http.createServer(async (req, res) => {
   }
 
   const urlPath = req.url === '/' ? '/index.html' : req.url.split('?')[0];
-  const filePath = path.join(process.cwd(), urlPath);
-  if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+  let filePath = '';
+  try { filePath = path.join(process.cwd(), decodeURIComponent(urlPath)); } catch {}
+  if (filePath.startsWith(process.cwd()) && fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
     res.setHeader('Content-Type', MIME[path.extname(filePath)] || 'application/octet-stream');
     fs.createReadStream(filePath).pipe(res);
   } else {

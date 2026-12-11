@@ -536,7 +536,6 @@ items.forEach((it, idx) => {
 $('#lgMine').hidden = !document.querySelector('.opt.mine');
 
 /* ---------- wires: fork out of the node, merge back into the spine ---------- */
-const SVGNS = 'http://www.w3.org/2000/svg';
 let gradSeq = 0;
 function drawWires(row){
   const inner = row.querySelector('.br-inner'); if(!inner) return;
