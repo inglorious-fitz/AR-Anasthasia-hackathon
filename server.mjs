@@ -40,9 +40,14 @@ http.createServer(async (req, res) => {
   }
 
   const urlPath = req.url === '/' ? '/index.html' : req.url.split('?')[0];
+  const root = process.cwd();
   let filePath = '';
-  try { filePath = path.join(process.cwd(), decodeURIComponent(urlPath)); } catch {}
-  if (filePath.startsWith(process.cwd()) && fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+  try { filePath = path.join(root, decodeURIComponent(urlPath)); } catch {}
+  const rel = filePath ? path.relative(root, filePath) : '..';
+  // never serve anything outside the project, dotfiles/folders (.git, .env, .claude) or the env file with the API key
+  const hidden = rel.startsWith('..') || path.isAbsolute(rel) ||
+    rel.split(/[\\/]/).some(seg => seg.startsWith('.') || seg.toLowerCase() === 'env');
+  if (!hidden && fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
     res.setHeader('Content-Type', MIME[path.extname(filePath)] || 'application/octet-stream');
     res.setHeader('Accept-Ranges', 'bytes');
     // byte ranges, so looping and seeking video works the way it does on a real host

@@ -6,6 +6,8 @@
 
 *What if every choice you didn't make kept living without you?*
 
+**Built by ISHIR BHATTACHARYA · RISHI MAHANA · DEBARGHYA BHATTACHARYYA**
+
 ![three.js r147](https://img.shields.io/badge/three.js-r147-black?logo=threedotjs)
 ![No build step](https://img.shields.io/badge/build-none-2fbf71)
 ![Vanilla JS](https://img.shields.io/badge/JavaScript-vanilla-f7df1e?logo=javascript&logoColor=black)
@@ -28,6 +30,7 @@
 - [How it works](#how-it-works)
 - [Tech stack](#tech-stack)
 - [Accessibility and browser support](#accessibility-and-browser-support)
+- [Developers](#developers)
 - [Credits](#credits)
 
 ## Overview
@@ -78,6 +81,17 @@ The run in progress and the latest completed run are saved separately in `localS
 
 An optional narrator voice through the [Fish Audio](https://fish.audio) text-to-speech API, streamed so it starts speaking within about a second while the text is typed out in step with it. If the voice is off, fails or takes longer than 7 seconds, the narration appears as text and the story carries on. A separate music track plays while the tree grows.
 
+On iPhone and iPad, Safari only plays sound that was started by a tap. The music and the narrator are unlocked when you tap **Step onto your timeline**, **Return to your throne** or **Voice on**, so they can play later in the story. The sound effects also wake up again after iOS pauses them, for example after a phone call.
+
+### Phones, tablets and desktops
+
+- On phones the HUD stacks into two rows, and the observer controls fold into one **☰** button at the bottom of the screen.
+- On short screens, such as a phone held sideways, the question panel becomes compact and shows the answers side by side, so all of them fit without scrolling.
+- Panels are sized to the visible screen height (`dvh`), so they never slip under the browser toolbar in mobile Safari.
+- Buttons respond straight away to taps, without the double-tap zoom delay.
+- In observer mode, drag with one finger to pan and pinch to zoom.
+- The 3D view stays sharp when the window moves to a monitor with a different pixel density.
+
 ## Controls
 
 **While walking**
@@ -100,6 +114,18 @@ An optional narrator voice through the [Fish Audio](https://fish.audio) text-to-
 | **☰** | Show or hide the controls and legend |
 | `Esc` | Back to the tree, fold the controls away, or close the Nexus of Lives |
 | `Home` | Back to the throne view |
+
+**On touch screens**
+
+| Input | Action |
+|---|---|
+| Tap an answer or a glowing orb | Choose it |
+| **Skip walk ››** | Walk faster |
+| One-finger drag | Pan the tree |
+| Pinch | Zoom the tree |
+| Tap a branch or a light | Open that life |
+
+Orbiting the camera needs a right-drag, so it is only available with a mouse.
 
 ## Getting started
 
@@ -125,6 +151,8 @@ An optional narrator voice through the [Fish Audio](https://fish.audio) text-to-
 
 3. Open <http://localhost:3000> and turn on **Voice** in the top-right corner.
 
+To try it on a phone, open `http://<your-computer's-IP>:3000` on a device on the same Wi-Fi. The server never serves private files: the `env` / `.env` file with your API key, and any dotfile or dot-folder such as `.git` or `.claude`, answer *404 Not found*. It reads the key from disk only when it starts.
+
 ## Configuration
 
 | Variable | Required | Description |
@@ -134,11 +162,17 @@ An optional narrator voice through the [Fish Audio](https://fish.audio) text-to-
 | `FISH_AUDIO_TTS_MODEL` | No | The TTS engine. Defaults to `s2-pro` |
 | `PORT` | No | Port for `server.mjs`. Defaults to `3000` |
 
-`.env` and `env` are listed in `.gitignore`. Never commit your API key.
+`.env` and `env` are listed in `.gitignore` and `.vercelignore`. Never commit your API key.
 
 ## Deployment
 
-The project is ready for [Vercel](https://vercel.com): the static files are served as they are and [`api/tts.js`](api/tts.js) runs as a serverless function. Add `FISH_AUDIO_API_KEY` and `FISH_AUDIO_MODEL_ID` as environment variables in the project settings.
+The project is ready for [Vercel](https://vercel.com): the static files are served as they are and [`api/tts.js`](api/tts.js) runs as a serverless function.
+
+1. In the Vercel dashboard, open **Project → Settings → Environment Variables**.
+2. Add `FISH_AUDIO_API_KEY` and `FISH_AUDIO_MODEL_ID` (or `FISH_AUDIO_VOICE_ID`).
+3. Redeploy so the new variables take effect.
+
+On Vercel the voice reads its key only from these variables, never from a file. [`.vercelignore`](.vercelignore) keeps `env`, `.env` and `.claude` out of every upload, so the key can never end up as a public file on the site.
 
 ## Project structure
 
@@ -151,9 +185,12 @@ The project is ready for [Vercel](https://vercel.com): the static files are serv
 ├── eric_model.js     Rigged character (FBX and textures) packed as base64, so it loads from file:// too
 ├── audio/
 │   └── tree-growth.mp3   Music for the tree-growth scene
+├── video/
+│   └── nexus-loop.mp4    Looping lightning background for the Nexus of Lives
 ├── api/
 │   └── tts.js        Serverless endpoint that streams text to Fish Audio and returns MP3
-└── server.mjs        Local dev server: static files plus /api/tts
+├── server.mjs        Local dev server: static files (never private ones) plus /api/tts
+└── .vercelignore     Keeps the env file out of Vercel uploads
 ```
 
 ## How it works
@@ -162,7 +199,7 @@ The project is ready for [Vercel](https://vercel.com): the static files are serv
 - **Story data.** The decisions and consequences (`LIFE` and `SIDE_EVENTS`) live in [`story.js`](story.js), which both pages load. [`timelines.js`](timelines.js) adds the text that every unlived branch needs (short names, echoes, futures and the rules for each ending) without changing the questions themselves.
 - **Endings** are composed from the choices on each road, so they are deterministic: 3 × 2 × 2 × 3 × 2 × 2 × 2 = 288 lives, each closing on one of four final headlines.
 - **The chart inside the game.** `tree.html` opens in a frame above the running scene. The completed run is passed in the frame's address (`#run=…`), which also works from `file://`, where the frame can't read the game's storage. Back closes the frame with a direct call on the same origin, or with `postMessage` across origins.
-- **Voice.** The browser points an `<audio>` element at `/api/tts`, which forwards Fish Audio's MP3 stream chunk by chunk and stops generating as soon as the listener goes away.
+- **Voice.** The browser points an `<audio>` element at `/api/tts`, which forwards Fish Audio's MP3 stream chunk by chunk and stops generating as soon as the listener goes away. The audio elements are unlocked during a tap and then reused, which is what lets the voice play on iOS.
 
 ## Tech stack
 
@@ -174,9 +211,18 @@ The project is ready for [Vercel](https://vercel.com): the static files are serv
 
 ## Accessibility and browser support
 
-- Works in recent versions of Chrome, Edge, Firefox and Safari with WebGL and hardware acceleration enabled. Sound on is recommended.
+- Works in recent versions of Chrome, Edge, Firefox and Safari with WebGL and hardware acceleration enabled, on desktops, tablets and phones in both orientations. Sound on is recommended.
+- Tested at phone (360 × 740), landscape phone (740 × 340), tablet (768 × 1024) and desktop sizes. The iOS audio unlock has not yet been tried on a physical iPhone.
 - Respects `prefers-reduced-motion`: camera moves and the finale are shortened, and the Nexus of Lives drops its pulsing animations.
 - Choices, observer mode and the chart can all be used from the keyboard. The chart's nodes are buttons with expanded and collapsed states for screen readers.
+
+## Developers
+
+UNLIVED was designed and built by:
+
+- **ISHIR BHATTACHARYA**
+- **RISHI MAHANA**
+- **DEBARGHYA BHATTACHARYYA**
 
 ## Credits
 

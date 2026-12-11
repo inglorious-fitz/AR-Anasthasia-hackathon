@@ -20,7 +20,7 @@
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--body);overflow:hidden;-webkit-font-smoothing:antialiased}
-button{font:inherit;color:inherit;cursor:pointer}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}   /* no double-tap zoom delay on phones */
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #labels{position:fixed!important;inset:0;pointer-events:none;z-index:2}
 .fx{position:fixed;inset:0;pointer-events:none}
@@ -103,7 +103,7 @@ body.cine #vhint{opacity:0}
 .panel::before,.panel::after{content:"";position:absolute;width:14px;height:14px;border:1px solid var(--amber);pointer-events:none}
 .panel::before{top:0;left:0;border-right:0;border-bottom:0}
 .panel::after{bottom:0;right:0;border-left:0;border-top:0}
-#qpanel{left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));width:min(720px,calc(100% - 32px));padding:16px 22px 14px;transform:translate(-50%,30px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1),visibility 0s .7s;max-height:62vh;overflow-y:auto;overflow-x:hidden}
+#qpanel{left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));width:min(720px,calc(100% - 32px));padding:16px 22px 14px;transform:translate(-50%,30px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1),visibility 0s .7s;max-height:62vh;max-height:62dvh;overflow-y:auto;overflow-x:hidden}
 #qpanel.show{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1),visibility 0s}
 .qmeta{display:flex;justify-content:space-between;gap:12px;font:600 13px/1 var(--hud);color:var(--amber);letter-spacing:.06em}
 #qchap{margin:8px 0 2px;font:400 clamp(1.15rem,2.3vw,1.6rem)/1.2 var(--display);color:var(--amber-hi)}
@@ -182,7 +182,8 @@ body.invite #ohint{pointer-events:none}
 
 /* the rail stops above the legend (bottom-left) and wraps into a second column on short screens */
 #rail{position:fixed;left:max(16px,2.4vw);top:calc(140px + env(safe-area-inset-top,0px));z-index:12;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:6px;
-  max-height:calc(100vh - 140px - 16px - 166px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+  max-height:calc(100vh - 140px - 16px - 166px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  max-height:calc(100dvh - 140px - 16px - 166px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 #rail .rb:hover,#rail .rb:focus-visible{z-index:1}
 /* the observer controls stay folded behind one small menu button until it is opened */
 #menuBtn{position:fixed;left:max(16px,2.4vw);top:calc(92px + env(safe-area-inset-top,0px));z-index:13;width:36px;height:36px}
@@ -203,7 +204,7 @@ body.rp #ohint{opacity:0}
 @media (max-width:1280px){body.rp #legend{opacity:0;pointer-events:none}}
 
 /* timeline information panel */
-#tpanel{right:max(16px,2vw);top:calc(84px + env(safe-area-inset-top,0px));width:min(430px,36vw);max-height:calc(100vh - 104px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain;padding:16px 22px 22px;background:rgba(4,7,16,.64);border-color:var(--o-line);opacity:0;transform:translateX(26px);visibility:hidden;pointer-events:none;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1),visibility 0s .6s;scrollbar-width:thin;scrollbar-color:rgba(160,188,255,.3) transparent}
+#tpanel{right:max(16px,2vw);top:calc(84px + env(safe-area-inset-top,0px));width:min(430px,36vw);max-height:calc(100vh - 104px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 104px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain;padding:16px 22px 22px;background:rgba(4,7,16,.64);border-color:var(--o-line);opacity:0;transform:translateX(26px);visibility:hidden;pointer-events:none;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1),visibility 0s .6s;scrollbar-width:thin;scrollbar-color:rgba(160,188,255,.3) transparent}
 #tpanel.show{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1),visibility 0s}
 #tpanel::before,#tpanel::after{border-color:var(--tc,var(--o-gold))}
 #tpanel .in{animation:tpIn .45s ease both}
@@ -321,8 +322,24 @@ body.zoomed .tlbl.age{opacity:0}
   #finaleText.boxed{top:calc(50% - 16px);padding:0 16px}
   #finaleText.boxed p{font-size:.8rem;line-height:1.4;padding:10px 16px}
   body.menu-open #finaleText{opacity:0;transition:opacity .4s}   /* no room for the ending and the controls together */
-  body.menu-open #tpanel{max-height:calc(100vh - 84px - 56px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+  body.menu-open #tpanel{max-height:calc(100vh - 84px - 56px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 84px - 56px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 }
+/* short screens (phones held sideways): a compact question panel with the answers side by side, so every
+   answer is visible without scrolling */
+@media (max-height:500px){
+  #qpanel{padding:10px 14px 10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-height:calc(100vh - 92px);max-height:calc(100dvh - 92px)}
+  #qchap{margin:4px 0 0;font-size:1.05rem}
+  #qtext{margin:0 0 8px;font-size:.86rem;line-height:1.4}
+  #qopts{grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
+  .opt{min-height:40px;padding:6px 10px;gap:8px;font-size:.86rem}
+  .opt .k{width:22px;height:22px}
+  .opt:hover,.opt.hl,.opt:focus-visible{transform:translateY(-2px)}
+  .qhint{display:none}
+}
+/* touch screens cannot hover: the hover hint does not apply */
+@media (hover:none){ .qhint{display:none} }
+/* while a question is open the panel would sit over the counter on narrower screens */
+@media (max-width:1060px){ body.asking #counter{opacity:0} }
 @media (prefers-reduced-motion: reduce){
   h1::before,h1::after,.cta::after{animation:none}
 }
@@ -537,6 +554,21 @@ function startTreeMusic(){
   treeMusicStarted = true;            // sound.set() resumes it later if sound is off right now
   if (sound.on) treeMusic.play().catch(console.error);
 }
+// iPhones and iPads (Safari) only let an <audio> element play with sound if it was first started during a tap
+// or key press. The music and the narrator begin long after any tap, so each element is unlocked during one with
+// a muted play that is paused straight away. Other browsers allow the later play anyway; there this changes nothing.
+function unlockEl(a, rewind){
+  try{ a.muted=true; const p=a.play(); a.pause(); if(rewind) a.currentTime=0; a.muted=false; if(p) p.catch(()=>{}); }catch(e){}
+}
+const unlockedAudio = [];             // fresh <audio> elements for the narrator, already unlocked
+function unlockVoice(){ if(voice.on) while(unlockedAudio.length<3){ const a=new Audio(); unlockEl(a); unlockedAudio.push(a); } }
+function unlockMedia(){ if(!treeMusicStarted) unlockEl(treeMusic, true); unlockVoice(); }
+// every tap or key press: wake the sound engine if the system suspended it (iOS does when the page was in the
+// background or a call came in), and keep a few unlocked voice elements ready
+['click','touchend','keydown'].forEach(t=>addEventListener(t, ()=>{
+  if(sound.ctx && sound.ctx.state!=='running') sound.ctx.resume().catch(()=>{});
+  unlockVoice();
+}, {capture:true, passive:true}));
 // the narrator's voice: each line is spoken by the Fish Audio voice model set on the server (api/tts.js).
 // The audio is streamed: the <audio> element plays from api/tts while Fish Audio is still generating the
 // rest of the line, so the voice starts within about a second and the words are typed out alongside it.
@@ -551,7 +583,7 @@ const voice = {
   prepare(text) {
     if (!this.on) return null;
     if (!this.cache.has(text)) {
-      const audio = new Audio();
+      const audio = unlockedAudio.pop() || new Audio();
       audio.preload = 'auto';
       audio.src = 'api/tts?text=' + encodeURIComponent(text);
       audio.load();
@@ -604,6 +636,7 @@ const voice = {
       a.pause();
       a.removeAttribute('src');   // closes the stream, so the server stops generating
       a.load();
+      if (unlockedAudio.length < 3) unlockedAudio.push(a);   // still unlocked: reuse it for a later line
     }
   }
 };
@@ -638,6 +671,9 @@ function frame(){ const a=innerWidth/innerHeight; mf = a<0.75 ? 1.6 : (a<1.15 ? 
 frame();
 addEventListener('resize', ()=>{
   const w=innerWidth, h=innerHeight; camera.aspect=w/h; camera.updateProjectionMatrix();
+  // the pixel ratio can change too (window dragged to another monitor, browser zoom)
+  const pr=Math.min(window.devicePixelRatio||1, 1.6);
+  if(pr!==renderer.getPixelRatio()){ renderer.setPixelRatio(pr); composer.setPixelRatio && composer.setPixelRatio(pr); }
   renderer.setSize(w,h); composer.setSize(w,h); labelR.setSize(w,h); frame();
 });
 
@@ -1340,7 +1376,7 @@ function askQuestion(k, question=LIFE[k], heading=0){
     $('#qnum').textContent=`DECISION ${pad(sequence)}`;
     $('#qchap').textContent=q.chapter || LIFE[k].chapter;
     const box=$('#qopts'); box.innerHTML='';
-    $('#qpanel').classList.add('show');
+    $('#qpanel').classList.add('show'); document.body.classList.add('asking');
     if(stubs.length) clearStubs();
     showStubs(k,q,heading);
     await typeInto($('#qtext'), q.q, 62);
@@ -1355,7 +1391,7 @@ function askQuestion(k, question=LIFE[k], heading=0){
       box.appendChild(b);
     });
     pendingPick = pick;
-    function pick(i){ if(state.mode!=='question' || !(i>=0 && i<q.options.length)) return; state.mode='choosing'; pendingPick=null; hoverStub(-1); clearStubs(); canvas.style.cursor=''; $('#qpanel').classList.remove('show'); res(i); }
+    function pick(i){ if(state.mode!=='question' || !(i>=0 && i<q.options.length)) return; state.mode='choosing'; pendingPick=null; hoverStub(-1); clearStubs(); canvas.style.cursor=''; $('#qpanel').classList.remove('show'); document.body.classList.remove('asking'); res(i); }
   });
 }
 $('#qpanel').addEventListener('click', ()=>{ const t=$('#qtext'); t._skip && t._skip(); });
@@ -1549,7 +1585,7 @@ async function begin(){
   if(state.mode!=='title') return;
   state.mode='dive';
   startNewRun();                              // clears the active run; the latest completed run stays
-  sound.start(); sound.whoosh(3.5);
+  sound.start(); unlockMedia(); sound.whoosh(3.5);
   $('#title').classList.remove('show');
   setTimeout(()=>{ $('#intro').hidden=true; }, 1200);
   $('#hud').classList.add('show'); $('#counter').classList.add('show'); document.body.classList.add('journey');
@@ -2123,7 +2159,7 @@ function hoverAt(cx, cy){
   else { small = `DECISION ${pad(n.depth+1)} · AGE ${n.age}${r.i===0?' · THE SHARED ORIGIN':r.actual?' · HIS LIFE':''}`; main=n.chapter;
     em = n.via ? `after “${n.via.short}” · ${r.leafCount} lives ahead` : `${r.leafCount} possible lives begin here`; }
   tip.append(el('small',null,small), document.createTextNode(main), el('em',null,em));
-  tip.style.left=Math.min(cx+16, innerWidth-310)+'px'; tip.style.top=Math.min(cy+14, innerHeight-90)+'px'; tip.classList.add('show');
+  tip.style.left=Math.max(8, Math.min(cx+16, innerWidth-310))+'px'; tip.style.top=Math.max(8, Math.min(cy+14, innerHeight-90))+'px'; tip.classList.add('show');
 }
 function select(i, o={}){
   if(!TT.flat || !TT.flat[i]) return;
@@ -2452,7 +2488,7 @@ $('#toChart').addEventListener('click', e=>{ if(state.mode==='title' && hasCompl
 $('#toThrone').addEventListener('click', ()=>{
   if(state.mode!=='title' || !hasCompletedRun()) return;
   state.mode='dive';
-  sound.start(); sound.whoosh(3);
+  sound.start(); unlockMedia(); sound.whoosh(3);
   $('#title').classList.remove('show');
   setTimeout(observerShortcut, RM?0:900);
 });
@@ -2564,7 +2600,7 @@ function observerShortcut(){
 
 /* ---------- toggles ---------- */
 $('#tSound').addEventListener('click', e=>{ const v=!sound.on; sound.start(); sound.set(v); e.currentTarget.setAttribute('aria-pressed',v); e.currentTarget.textContent=v?'Sound on':'Sound off'; });
-$('#tVoice').addEventListener('click', e=>{ voice.on=!voice.on; if(!voice.on) voice.stop(); e.currentTarget.setAttribute('aria-pressed',voice.on); e.currentTarget.textContent=voice.on?'Voice on':'Voice off'; });
+$('#tVoice').addEventListener('click', e=>{ voice.on=!voice.on; if(!voice.on) voice.stop(); else unlockVoice(); e.currentTarget.setAttribute('aria-pressed',voice.on); e.currentTarget.textContent=voice.on?'Voice on':'Voice off'; });
 
 /* ---------- loop ---------- */
 const clock=new THREE.Clock();
