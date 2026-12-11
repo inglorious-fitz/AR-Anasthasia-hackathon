@@ -1,11 +1,12 @@
 # UNLIVED: an archive of unlived lives
 
 > *What if every choice you didn't make kept living without you?*
-**Problem Statement**: **Alternate Reality**
+> **Problem Statement**: **Alternate Reality**
 What if one fundamental thing about our world had been different?
 What if humans could remember the future? What if the internet had never existed? What if money disappeared tomorrow? What if Earth had two moons?
 Choose a hypothetical scenario and build a website that allows visitors to experience, explore or understand that alternate reality.
-**Proposed Solution**:
+
+
 **UNLIVED** is an interactive 3D story made for the Anastasia hackathon. You walk one man's life from 17 to 63 and make seven big decisions on the way. Every answer you skip doesn't go away. It branches off as a glowing timeline of its own and keeps growing into a life he never lived.
 
 When the walk ends you sit in the observer's chair and look at the whole tree: one gold road (the life he lived) and every blue branch (the lives he could have lived). Click any branch to read the life it leads to.
