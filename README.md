@@ -8,7 +8,7 @@ What if humans could remember the future? What if the internet had never existed
 Choose a hypothetical scenario and build a website that allows visitors to experience, explore or understand that alternate reality.
 
 
-**UNLIVED** is an interactive 3D story made for the Anastasia hackathon. You walk one man's life from 17 to 63 and make seven big decisions on the way. Every answer you skip doesn't go away. It branches off as a glowing timeline of its own and keeps growing into a life he never lived.
+**UNLIVED** is an interactive 3D story made for the Anastasia hackathon. You walk one man's life from the seven ages and make seven big decisions on the way. Every answer you skip doesn't go away. It branches off as a glowing timeline of its own and keeps growing into a life he never lived.
 
 When the walk ends you sit in the observer's chair and look at the whole tree: one gold road (the life he lived) and every blue branch (the lives he could have lived). Click any branch to read the life it leads to.
 
@@ -45,19 +45,6 @@ When the walk ends you sit in the observer's chair and look at the whole tree: o
 | `Home` | Back to the observer chair |
 
 ## Running locally
-
-### Static only (no narrator voice)
-
-The game is a set of static files. Any static server works:
-
-```bash
-python -m http.server 8765
-```
-
-Then open <http://localhost:8765>.
-
-### With the narrator voice
-
 The voice goes through a small serverless function, [`api/tts.js`](api/tts.js), which calls Fish Audio. A tiny Node server ([`server.mjs`](server.mjs), no dependencies) serves the site and that endpoint locally.
 
 1. Create a `.env` file in the project root:
@@ -109,7 +96,7 @@ Needs WebGL. Use a recent Chrome, Edge, Firefox or Safari with hardware accelera
 ## Credits
 
 - Character model: **Eric** (rigged) from [RenderPeople](https://renderpeople.com), used under its licence. The model files in this repo stay under RenderPeople's terms.
-- Built for the Anastasia hackathon.
+- Built for the Anestasia hackathon.
 
 ---
 
