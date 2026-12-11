@@ -52,7 +52,7 @@ body.cine .bar{transform:none}
 #again button{background:none;border:0;border-bottom:1px solid var(--line);padding:4px 2px;color:var(--amber);font:600 12px/1.2 var(--hud);letter-spacing:.14em;text-transform:uppercase;transition:color .2s,border-color .2s}
 #again button:hover,#again button:focus-visible{color:var(--amber-hi);border-color:var(--amber);outline:none}
 
-/* the route chart opens over the scene, which keeps running (and playing) blurred behind it */
+/* the Nexus of Lives chart opens over the scene, which keeps running (and playing) blurred behind it */
 #chartLayer{position:fixed;inset:0;z-index:40;visibility:hidden;opacity:0;background:rgba(3,2,7,.4);-webkit-backdrop-filter:blur(8px) saturate(.8);backdrop-filter:blur(8px) saturate(.8);transition:opacity .7s ease,visibility 0s .7s}
 #chartLayer.show{visibility:visible;opacity:1;transition:opacity .7s ease,visibility 0s}
 #chartLayer iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;color-scheme:dark}
@@ -144,6 +144,17 @@ body.cine #vhint{opacity:0}
 #finaleText p.show{opacity:1}
 #finaleText small{display:block;margin-top:10px;font:400 13px/1.4 var(--tech);color:var(--amber);letter-spacing:.06em;opacity:0;transition:opacity 1s}
 #finaleText small.show{opacity:1}
+/* the ending at the throne: centred on screen in a translucent glass box. The box is the paragraph itself,
+   so it fades (and settles) in and out together with its text. */
+#finaleText.boxed{top:50%;transform:translateY(-50%)}
+#finaleText.boxed p{max-width:min(760px,100%);padding:clamp(18px,3vw,30px) clamp(20px,3.6vw,40px);border-radius:16px;
+  font-size:clamp(1.02rem,1.9vw,1.42rem);line-height:1.5;
+  background:linear-gradient(160deg,rgba(18,22,40,.46),rgba(6,8,18,.34));border:1px solid rgba(255,220,171,.22);
+  box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,240,214,.10),0 0 40px rgba(127,178,255,.08);
+  -webkit-backdrop-filter:blur(12px) saturate(1.15);backdrop-filter:blur(12px) saturate(1.15);
+  transform:translateY(10px) scale(.985);transition:opacity 1.2s,transform 1.2s cubic-bezier(.22,.61,.36,1)}
+#finaleText.boxed p.show{transform:none}
+#finaleText.boxed small{margin-top:14px}
 
 /* ---------- the observer: every possible life ---------- */
 :root{--o-gold:#ffdcab;--o-gold-hi:#fff0d6;--o-blue:#7fb2ff;--o-cyan:#7fe6ff;--o-violet:#ab9cff;--o-white:#f5f1ea;--o-line:rgba(160,188,255,.17)}
@@ -327,7 +338,7 @@ body.zoomed .tlbl.age{opacity:0}
     <div class="meta">Seven decisions · one life · sound on for the full effect</div>
     <div id="again" hidden>
       <button type="button" id="toThrone">Return to your throne</button>
-      <button type="button" id="toChart">Open the route chart</button>
+      <button type="button" id="toChart">Open the Nexus of Lives</button>
     </div>
   </div>
 </section>
@@ -375,7 +386,7 @@ body.zoomed .tlbl.age{opacity:0}
   <button class="rb" data-act="chair" aria-label="Return to the observer"><svg viewBox="0 0 24 24"><path d="M7 3h10v9H7zM5 12h14M7 12v9M17 12v9M7 17h10"/></svg></button>
   <button class="rb" data-act="explore" aria-label="Explore the whole tree"><svg viewBox="0 0 24 24"><path d="M12 22v-8M12 14 6.5 9M12 14l5.5-5M6.5 9 3.5 7M6.5 9V4.5M17.5 9l3-2M17.5 9V4.5M12 14V6"/></svg></button>
   <button class="rb" data-act="map" aria-label="Show the 3D decision tree"><svg viewBox="0 0 24 24"><path d="M12 21V4M12 8 5 4M12 8l7-4M5 4v5M19 4v5M5 9H3v6h4M19 9h2v6h-4"/><circle cx="12" cy="3" r="1.5"/><circle cx="5" cy="16" r="1.5"/><circle cx="19" cy="16" r="1.5"/></svg></button>
-  <a class="rb" data-act="chart" href="tree.html" aria-label="Open the route chart of every choice"><svg viewBox="0 0 24 24"><path d="M7 3v18M7 12h4l4-4h2M11 12l4 4h2"/><circle cx="7" cy="5" r="1.6"/><circle cx="7" cy="19" r="1.6"/><circle cx="19" cy="8" r="1.6"/><circle cx="19" cy="16" r="1.6"/></svg></a>
+  <a class="rb" data-act="chart" href="tree.html" aria-label="Open the Nexus of Lives, the chart of every choice"><svg viewBox="0 0 24 24"><path d="M7 3v18M7 12h4l4-4h2M11 12l4 4h2"/><circle cx="7" cy="5" r="1.6"/><circle cx="7" cy="19" r="1.6"/><circle cx="19" cy="8" r="1.6"/><circle cx="19" cy="16" r="1.6"/></svg></a>
   <button class="rb" data-act="lived" aria-label="Return to the life he lived"><svg viewBox="0 0 24 24"><path d="M12 3l7 9-7 9-7-9z"/><path d="M12 8l3.2 4-3.2 4-3.2-4z"/></svg></button>
   <button class="rb" data-act="reset" aria-label="Reset exploration"><svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4h4"/></svg></button>
   <button class="rb sep" data-act="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5 16 16M11 8v6M8 11h6"/></svg></button>
@@ -385,7 +396,7 @@ body.zoomed .tlbl.age{opacity:0}
 </nav>
 <div id="ohint" class="ui-o">Drag to pan · scroll or pinch to zoom · right-drag to orbit him · touch any branch or light to open its life · ☰ for controls</div>
 <div id="tip"></div>
-<div id="chartLayer" role="dialog" aria-modal="true" aria-label="Route chart of every choice" aria-hidden="true">
+<div id="chartLayer" role="dialog" aria-modal="true" aria-label="Nexus of Lives: the chart of every choice" aria-hidden="true">
   <button id="chartBack" type="button">‹ Back to the throne</button>
 </div>
 <div id="fallback" hidden><p>The timelines need WebGL to render. Try a recent version of Chrome, Edge, Firefox or Safari with hardware acceleration switched on.</p></div>
@@ -1897,7 +1908,7 @@ const nOpt = (k,i) => ((NARR.options||[])[k]||[])[i] || {};
 
 /* ---------- the journey, kept ----------
    Two separate records: the run being walked right now (saved after every answer) and the latest run that
-   actually reached the throne. Starting a new run only clears the first, so the throne and the route chart
+   actually reached the throne. Starting a new run only clears the first, so the throne and the Nexus of Lives
    keep showing the last finished life until another one is finished. tree.html reads COMPLETED_KEY too. */
 const ACTIVE_KEY = 'unlived.run.active.v1';
 const COMPLETED_KEY = 'unlived.run.completed.v1';
@@ -1928,7 +1939,14 @@ function hash01(str){ let h=2166136261>>>0; for(let i=0;i<str.length;i++){ h^=st
 function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
 const pathCode = path => 'TL-' + (path.length ? path.map(c=>'ABCDEFGH'[c]).join('') : 'ORIGIN');
 function ruleText(rules, path){ for(const r of (rules||[])){ const w=r.when||{}; if(Object.keys(w).every(k=>path[k]===w[k])) return r.text||''; } return ''; }
-function showFline(text){ const p=$('#fline'); p.classList.remove('show'); setTimeout(()=>{ p.textContent=text; p.classList.add('show'); }, 500); }
+// boxed: centre the line in its glass box (the long ending). Switching between boxed and plain waits for the old
+// line to finish fading, so it never jumps position while still visible.
+function showFline(text, boxed=false){
+  const p=$('#fline'), sec=$('#finaleText');
+  const delay = sec.classList.contains('boxed')!==boxed && p.classList.contains('show') ? 1250 : 500;
+  p.classList.remove('show');
+  setTimeout(()=>{ sec.classList.toggle('boxed', boxed); p.textContent=text; p.classList.add('show'); }, delay);
+}
 
 /* =========================================================
    1 · the decision tree: every answer leads to its own continuation
@@ -2640,8 +2658,8 @@ async function finale(){
   await wait(RM?.2:1.4);
   document.body.classList.add('invite'); obs.interactive=true;
   const audio = await voice.speak(ending);
-  showFline(ending);
-  setTimeout(()=>{ const s=$('#fhint'); s.textContent=`And here he sits, watching all the lives he could have lived · ${TT.leaves.length} lives, one of them lived`; s.classList.add('show'); }, 900);
+  showFline(ending, true);
+  setTimeout(()=>{ const s=$('#fhint'); s.textContent=`And here he sits, watching all the lives he could have lived · ${TT.leaves.length} lives, one of them lived`; s.classList.add('show'); }, 1700);   // after the box has moved to the centre
   const shown=performance.now();
   if(audio) await voice.ended(audio);
   setTimeout(()=>{ $('#fline').classList.remove('show'); $('#fhint').classList.remove('show'); }, Math.max(audio ? 4000 : 0, 22000-(performance.now()-shown)));
@@ -2680,7 +2698,7 @@ function setMenu(open){
 const menuOpen = () => document.body.classList.contains('menu-open');
 $('#menuBtn').addEventListener('click', ()=>setMenu(!menuOpen()));
 
-/* ---------- the route chart, over the scene ----------
+/* ---------- the Nexus of Lives chart, over the scene ----------
    tree.html is shown in a frame above the running scene instead of replacing the page, so the music keeps
    playing, the throne and the grown tree stay exactly where they were, and Back simply closes the frame. */
 const chart = { frame:null, journey:undefined, open:false, opener:null };
@@ -2695,7 +2713,7 @@ async function openChart(opener){
   // frame each time keeps the reload out of the page's history.
   if(!chart.frame || chart.journey!==j){
     if(chart.frame) chart.frame.remove();
-    chart.frame=document.createElement('iframe'); chart.frame.title='Route chart of every choice';
+    chart.frame=document.createElement('iframe'); chart.frame.title='Nexus of Lives: the chart of every choice';
     chart.journey=j;
     const loaded=new Promise(r=>chart.frame.addEventListener('load', r, {once:true}));
     chart.frame.src='tree.html?embed=1' + (j ? '#run=' + encodeURIComponent(j) : '');

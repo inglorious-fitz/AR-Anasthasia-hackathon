@@ -3,33 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Route Chart</title>
+<title>Nexus of Lives</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Saira+Condensed:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Zen+Dots&display=swap" rel="stylesheet">
 <style>
-/* UNLIVED · Route Chart
+/* UNLIVED · Nexus of Lives
    A visual-novel style flowchart gallery of every question in the story.
    One pulsing emerald-and-amber spine; each decision is a node on it. Click a node
    to fork it into every answer, click again to fold it back. Hover for the full text. */
 :root{
   color-scheme:dark;
-  --bg:#030805; --bg2:#07110b; --ink:#eef6ec; --dim:#a6b8a5; --faint:#6b7f6c;
+  --bg:#030805; --ink:#eef6ec; --dim:#a6b8a5; --faint:#6b7f6c;
   --blue:#2fbf71; --cyan:#8be28b; --violet:#1f9e63; --purple:#c9d94a;
   --gold:#ffc76a; --glass:rgba(4,14,9,.78); --edge:rgba(47,191,113,.28);
   --display:'Zen Dots',system-ui,sans-serif;--hud:'Chakra Petch',system-ui,sans-serif;--tech:'Space Mono',ui-monospace,monospace;--body:'Saira Condensed','Arial Narrow',sans-serif;
   --spine-x:50%;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#030805;--ink:#eef6ec}}
-:root[data-theme="dark"]{--bg:#030805;--ink:#eef6ec}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
 
-/* looping background video + dark scrim so the text stays readable */
-.bgvid{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;background:#030805}
+/* background video + dark scrim so the text stays readable. Two copies of the clip take turns: as one nears
+   its end it swells, brightens and dissolves on top while the other, already playing from the first frame
+   underneath, settles into place. The incoming copy is fully opaque the whole time, so there is no dark dip. */
+.bgwrap{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#030805;--fade:2.2s}
+.bgvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;will-change:opacity,transform;
+  transition:opacity var(--fade) cubic-bezier(.45,0,.25,1),transform var(--fade) cubic-bezier(.22,.61,.36,1),filter var(--fade) cubic-bezier(.45,0,.25,1)}
+.bgvid.live{opacity:1}
+.bgvid.from{transform:scale(1.07);transition:none}
+.bgvid.out{z-index:1;opacity:0;transform:scale(1.14);filter:blur(8px) brightness(1.3)}
 .sky{position:fixed;inset:0;pointer-events:none;z-index:0;
   background:
     radial-gradient(ellipse 85% 70% at 50% 45%,rgba(3,8,5,.30),rgba(3,8,5,.72) 100%),
@@ -39,9 +44,10 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 /* ---------- header ---------- */
 header{position:relative;z-index:2;text-align:center;padding:56px 16px 18px;max-width:900px;margin:0 auto}
 .archive{font:500 12px/1.4 var(--tech);letter-spacing:0.13em;color:var(--cyan);opacity:.85}
-h1{margin:10px 0 6px;font:400 clamp(2rem,6.4vw,3.8rem)/1.1 var(--display);letter-spacing:.08em;
-  background:linear-gradient(90deg,var(--cyan),var(--violet) 55%,var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 0 22px rgba(47,191,113,.45))}
+/* title: champagne gold warming into ivory silver */
+h1{margin:10px 0 6px;font:400 clamp(2rem,6.4vw,3.8rem)/1.1 var(--display);letter-spacing:.08em;color:#f3e3c3;
+  background:linear-gradient(90deg,#e8cf9e,#f7e7ce 30%,#fffdf4 52%,#d9dbe0 72%,#f1dcb4);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 18px rgba(247,231,206,.35)) drop-shadow(0 0 2px rgba(255,253,244,.4))}
 .sub{font:italic 400 clamp(1.1rem,2.2vw,1.3rem)/1.45 var(--body);color:var(--dim);margin:0 auto;max-width:560px}
 .stats{margin:18px 0 0;font:400 12px/1.6 var(--tech);letter-spacing:0.08em;color:var(--faint);text-transform:uppercase}
 .stats b{color:var(--ink);font-weight:700}
@@ -208,12 +214,15 @@ if(window.parent !== window && /[?&]embed=1\b/.test(location.search)){
   try{ history.scrollRestoration = 'manual'; }catch(e){}   // a fresh chart always opens at its top
 }
 </script>
-<video class="bgvid" id="bgvid" src="bg.mp4" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video>
+<div class="bgwrap" aria-hidden="true">
+  <video class="bgvid live" src="bg.mp4" autoplay muted playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video>
+  <video class="bgvid" src="bg.mp4" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video>
+</div>
 <div class="sky" aria-hidden="true"></div>
 
 <header>
   <div class="archive">UNLIVED · ARCHIVE OF TIMELINES</div>
-  <h1>Route Chart</h1>
+  <h1>Nexus of Lives</h1>
   <p class="sub">Every question he was asked, and every answer he could have given.</p>
   <div class="stats" id="stats"></div>
   <div class="toolbar">
@@ -237,12 +246,50 @@ if(window.parent !== window && /[?&]embed=1\b/.test(location.search)){
 <div id="tip" role="tooltip" aria-hidden="true"></div>
 
 <script>
-/* keep the background video silent and looping; pause it for people who prefer reduced motion */
+/* background video: silent, and handed between two copies so every loop ends in a crossfade back to its own
+   first frame (see .bgwrap). Paused on the first frame for people who prefer reduced motion. */
 (() => {
-  const v = document.getElementById('bgvid'); if(!v) return;
-  v.muted = true; v.defaultMuted = true; v.volume = 0; v.loop = true;
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ v.pause(); v.removeAttribute('autoplay'); return; }
-  const go = () => { const p = v.play(); if(p && p.catch) p.catch(() => {}); };
+  const wrap = document.querySelector('.bgwrap'); if(!wrap) return;
+  const vids = [...wrap.querySelectorAll('video')];
+  vids.forEach(v => { v.muted = true; v.defaultMuted = true; v.volume = 0; });
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ vids.forEach(v => { v.removeAttribute('autoplay'); v.pause(); }); return; }
+
+  let cur = 0, swapping = false, fade = 2.2;
+  const play = v => { const p = v.play(); return p && p.catch ? p.catch(() => {}) : Promise.resolve(); };
+  const setFade = v => {   // shorter clips get a shorter fade, so each copy is on screen longer than it fades
+    if(!isFinite(v.duration) || v.duration <= 0) return;
+    fade = Math.min(2.2, v.duration / 4);
+    wrap.style.setProperty('--fade', fade + 's');
+  };
+
+  function swap(){
+    if(swapping) return; swapping = true;
+    const out = vids[cur], inc = vids[cur ^ 1];
+    if(inc.currentTime > 0.05) inc.currentTime = 0;
+    play(inc).then(() => {
+      inc.classList.add('from', 'live');           // opaque, slightly enlarged, underneath the outgoing copy
+      out.classList.replace('live', 'out');        // outgoing swells and dissolves on top
+      void inc.offsetWidth;
+      requestAnimationFrame(() => inc.classList.remove('from'));   // incoming eases back to full frame
+      cur ^= 1;
+      setTimeout(() => {
+        out.classList.remove('out'); out.pause(); out.currentTime = 0;   // parked on frame one for next time
+        swapping = false;
+      }, fade * 1000 + 120);
+    });
+  }
+
+  vids.forEach((v, i) => {
+    v.addEventListener('loadedmetadata', () => setFade(v));
+    v.addEventListener('timeupdate', () => {
+      // start early enough that the outgoing copy is still moving for the whole fade
+      if(i === cur && isFinite(v.duration) && v.currentTime >= v.duration - fade - 0.35) swap();
+    });
+    v.addEventListener('ended', () => { if(i === cur) swap(); });   // safety net if timeupdate came too late
+  });
+  if(vids[0].readyState >= 1) setFade(vids[0]);
+
+  const go = () => play(vids[cur]);
   go();
   document.addEventListener('visibilitychange', () => { if(!document.hidden) go(); });
   addEventListener('pointerdown', go, {once:true});
@@ -437,14 +484,15 @@ items.push({kind:'cap', id:'origin', mark:'START', kicker:'Origin', chap:'The Ki
 
 LIFE.forEach((L,k) => items.push({kind:'major', k, age:L.age, q:L}));
 SIDE_EVENTS.forEach(e => items.push({kind:'side', age:e.age, q:e}));
-items.sort((a,b) => (a.kind==='cap'?-1:0) - (b.kind==='cap'?-1:0) || (a.age??0)-(b.age??0) || (a.kind==='major'?-1:1));
+items.sort((a,b) => (a.kind==='cap'?-1:0) - (b.kind==='cap'?-1:0) || (a.age??0)-(b.age??0) || (a.kind==='major'?0:1) - (b.kind==='major'?0:1));
 
+const totalLives = LIFE.reduce((n,L) => n*L.options.length, 1);
 const endings = (NARR.headline || []).map(h => ({
   label: h.text,
-  when: Object.entries(h.when).map(([k,v]) => `${LIFE[k].chapter} → ${shortOf(+k,v)}`)
+  when: Object.entries(h.when).map(([k,v]) => `${LIFE[k].chapter} → ${shortOf(+k,v)}`),
+  lives: Object.keys(h.when).reduce((n,k) => n / LIFE[k].options.length, totalLives)
 }));
-const totalLives = LIFE.reduce((n,L) => n*L.options.length, 1);
-items.push({kind:'cap', id:'end', mark:'END', kicker:'The Throne', chap:`${totalLives} lives, four endings`, hint:'Where every road arrives.',
+items.push({kind:'cap', id:'end', mark:'END', kicker:'The Throne', chap:`${totalLives} lives, ${endings.length} endings`, hint:'Where every road arrives.',
   tip:{k:'The end of every road', h:'The throne at the edge of the dark', body:[`${LIFE.length} decisions multiply into ${totalLives} different lives. Each one folds into one of ${endings.length} final headlines.`]},
   endings});
 
@@ -455,7 +503,7 @@ const TIPS = new Map(); let tipSeq = 0;
 const regTip = html => { const id = 't'+(tipSeq++); TIPS.set(id, html); return id; };
 const tipHTML = ({k,h,body=[],sections=[]}) =>
   `<div class="t-k">${esc(k)}</div><div class="t-h">${esc(h)}</div>` +
-  body.map(p => `<p>${esc(p)}</p>`).join('') +
+  body.filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('') +
   sections.filter(s => s.text).map(s => `<div class="t-s">${esc(s.title)}</div><p class="${s.cls||''}">${esc(s.text)}</p>`).join('');
 
 /* ---------- build rows ---------- */
@@ -517,7 +565,7 @@ items.forEach((it, idx) => {
     nodeTip = regTip(tipHTML(it.tip));
     if(it.endings){
       opts = it.endings.map((en,i) => ({
-        letter:`ENDING ${i+1}`, label:en.label, glimpse:`${Math.round(totalLives/it.endings.length)} lives end this way`,
+        letter:`ENDING ${i+1}`, label:en.label, glimpse:`${en.lives} lives end this way`,
         leads:en.when.map(esc).join('<br>'), unlocks:[],
         tip: regTip(tipHTML({k:`Ending ${i+1}`, h:en.label, body:['Every timeline that makes these two choices, whatever else happens, closes with this line.'],
           sections:[{title:'Reached when', text:en.when.join('  ·  ')}]}))
@@ -563,28 +611,32 @@ items.forEach((it, idx) => {
 $('#lgMine').hidden = !document.querySelector('.opt.mine');
 
 /* ---------- wires: fork out of the node, merge back into the spine ---------- */
-let gradSeq = 0;
+// a card's untransformed box relative to .br-inner (cards animate in from a shifted, scaled pose)
+const boxIn = (el, root) => {
+  let x = 0, y = 0;
+  for(let n = el; n && n !== root; n = n.offsetParent){ x += n.offsetLeft; y += n.offsetTop; }
+  return {left:x, top:y, width:el.offsetWidth, height:el.offsetHeight};
+};
 function drawWires(row){
   const inner = row.querySelector('.br-inner'); if(!inner) return;
   const svg = inner.querySelector('.wires');
   const r = inner.getBoundingClientRect();
   const W = r.width, H = r.height;
-  const spine = document.querySelector('.spine').getBoundingClientRect();
-  const sx = spine.left - r.left;
+  const sx = document.querySelector('.spine').getBoundingClientRect().left - r.left;
   const narrow = matchMedia('(max-width:760px)').matches;
   const cards = [...inner.querySelectorAll('.opt')];
   svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const gid = 'g'+(gradSeq++);
+  const gid = 'g' + row.querySelector('.branches').id;
   let out = `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="${H}">
     <stop offset="0" stop-color="#8be28b"/><stop offset=".45" stop-color="#2fbf71"/><stop offset=".75" stop-color="#1f9e63"/><stop offset="1" stop-color="#c9d94a"/></linearGradient></defs><g>`;
   const path = (d, mine) => `<path class="base${mine?' mine':''}" pathLength="1" stroke="url(#${gid})" d="${d}"/><path class="spark" d="${d}"/>`;
   cards.forEach(c => {
-    const cr = c.getBoundingClientRect(), mine = c.classList.contains('mine');
+    const b = boxIn(c, inner), mine = c.classList.contains('mine');
     if(narrow){
-      const x = cr.left - r.left, y = cr.top + Math.min(36, cr.height/2) - r.top;
+      const x = b.left, y = b.top + Math.min(36, b.height/2);
       out += path(`M${sx} ${Math.max(0,y-60)} C${sx} ${y-14} ${sx+12} ${y} ${sx+34} ${y} L${x} ${y}`, mine);
     } else {
-      const x = cr.left + cr.width/2 - r.left, yt = cr.top - r.top, yb = cr.bottom - r.top;
+      const x = b.left + b.width/2, yt = b.top, yb = b.top + b.height;
       out += path(`M${sx} 0 C${sx} ${yt*.62} ${x} ${yt*.38} ${x} ${yt}`, mine);
       out += path(`M${x} ${yb} C${x} ${yb+(H-yb)*.62} ${sx} ${H-(H-yb)*.62} ${sx} ${H}`, mine);
     }
@@ -599,7 +651,6 @@ function setOpen(row, open){
   if(open){ drawWires(row); void row.offsetWidth; }
   row.classList.toggle('open', open);
   btn.setAttribute('aria-expanded', String(open));
-  btn.querySelector('.pm').textContent = '+';
   row.querySelector('.branches').inert = !open;
 }
 document.querySelectorAll('.branches').forEach(b => b.inert = true);
