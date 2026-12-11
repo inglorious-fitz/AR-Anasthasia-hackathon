@@ -111,17 +111,6 @@ An optional narrator voice through the [Fish Audio](https://fish.audio) text-to-
 - An internet connection (three.js and the fonts load from CDNs)
 - [Node.js](https://nodejs.org) 18 or newer, only for the narrator voice
 
-### Quick start, without the voice
-
-Everything except the voice works from any static server, or by opening `index.html` directly from disk:
-
-```bash
-python -m http.server 8765
-```
-
-Then open <http://localhost:8765>.
-
-### Full setup, with the voice
 
 1. Create a `.env` (or `env`) file in the project root. See [Configuration](#configuration).
 
