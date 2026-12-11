@@ -51,7 +51,7 @@ UNLIVED's answer: a world where the roads not taken don't disappear.
 - **A walkable 3D timeline** with bloom, fog, particles and a rigged human figure walking the road.
 - **Seven life decisions** at ages 17, 19, 24, 28, 35, 47 and 63: art or medicine, a friend's 2 a.m. call, leaving or staying, love, a risky idea, a mother's illness, an old friend's message.
 - **Nine consequences** that only appear on some roads. The friend you took the night train for, for example, comes back decades later with a request.
-- **First- or third-person camera**, switchable at any time while walking.
+- **A cinematic third-person camera** that you can orbit around him with a right-drag.
 
 ### The throne and the tree
 
@@ -64,11 +64,10 @@ UNLIVED's answer: a world where the roads not taken don't disappear.
 
 [`tree.html`](tree.html) is a flat, readable chart of every question and every answer in the story.
 
-- One glowing spine with a node for each decision and consequence, in order of age. Click a node to fork it into its answers and click again to fold it; **Expand all** and **Collapse all** do the whole chart at once.
+- One pulsing blue-violet spine over a starfield, with a node for each decision and consequence, in order of age. Click a node to fork it into its answers and click again to fold it; **Expand all** and **Collapse all** do the whole chart at once.
 - Hover any node or answer for the full text: what each road found, what it cost, and the future it opens.
 - Consequences are labelled with the choices that unlock them, and the final node lists the four endings with the choices that lead to each.
 - The road of your last completed life is marked in gold.
-- A looping background video that crossfades into its own first frame at the end of every loop.
 - In the game it opens over the throne scene, which keeps running and playing music behind it. **Back to the game** or `Esc` closes it, whether the game runs on a server or straight from the file.
 
 ### Saved progress
@@ -88,7 +87,6 @@ An optional narrator voice through the [Fish Audio](https://fish.audio) text-to-
 | `1` `2` `3` | Choose an answer |
 | Hover an answer | Light up the road it leads to |
 | Hold `Space` / **Skip walk** | Walk faster |
-| Scroll, or `V` | Switch between first and third person |
 | Right-drag | Orbit the camera |
 
 **Observer mode**
@@ -157,10 +155,10 @@ The project is ready for [Vercel](https://vercel.com): the static files are serv
 
 ```
 .
-├── index.html        The game: UI, story data (LIFE, SIDE_EVENTS), three.js scene and all logic
+├── index.html        The game: UI, three.js scene and all logic
 ├── tree.html         Nexus of Lives: the chart of every decision
+├── story.js          Story data shared by both pages: the decisions (LIFE) and consequences (SIDE_EVENTS)
 ├── timelines.js      Story text for every branch: echoes, futures and endings
-├── bg.mp4            Background video for the Nexus of Lives
 ├── eric_model.js     Rigged character (FBX and textures) packed as base64, so it loads from file:// too
 ├── audio/
 │   └── tree-growth.mp3   Music for the tree-growth scene
@@ -172,12 +170,10 @@ The project is ready for [Vercel](https://vercel.com): the static files are serv
 ## How it works
 
 - **No build step.** Every page is plain HTML, CSS and JavaScript. three.js r147 and its add-ons load as classic scripts from jsDelivr.
-- **Story data.** The decisions and consequences (`LIFE` and `SIDE_EVENTS`) live in `index.html`. [`timelines.js`](timelines.js) adds the text that every unlived branch needs (short names, echoes, futures and the rules for each ending) without changing the questions themselves.
+- **Story data.** The decisions and consequences (`LIFE` and `SIDE_EVENTS`) live in [`story.js`](story.js), which both pages load. [`timelines.js`](timelines.js) adds the text that every unlived branch needs (short names, echoes, futures and the rules for each ending) without changing the questions themselves.
 - **Endings** are composed from the choices on each road, so they are deterministic: 3 × 2 × 2 × 3 × 2 × 2 × 2 = 288 lives, each closing on one of four final headlines.
 - **The chart inside the game.** `tree.html` opens in a frame above the running scene. The completed run is passed in the frame's address (`#run=…`), which also works from `file://`, where the frame can't read the game's storage. Back closes the frame with a direct call on the same origin, or with `postMessage` across origins.
 - **Voice.** The browser points an `<audio>` element at `/api/tts`, which forwards Fish Audio's MP3 stream chunk by chunk and stops generating as soon as the listener goes away.
-
-> **Editing the story:** `tree.html` keeps its own copy of `LIFE` and `SIDE_EVENTS`. If you change a question or an answer in `index.html`, make the same change in `tree.html`.
 
 ## Tech stack
 
@@ -190,7 +186,7 @@ The project is ready for [Vercel](https://vercel.com): the static files are serv
 ## Accessibility and browser support
 
 - Works in recent versions of Chrome, Edge, Firefox and Safari with WebGL and hardware acceleration enabled. Sound on is recommended.
-- Respects `prefers-reduced-motion`: camera moves and the finale are shortened, and the Nexus of Lives background video stays still.
+- Respects `prefers-reduced-motion`: camera moves and the finale are shortened, and the Nexus of Lives drops its pulsing animations.
 - Choices, observer mode and the chart can all be used from the keyboard. The chart's nodes are buttons with expanded and collapsed states for screen readers.
 
 ## Credits

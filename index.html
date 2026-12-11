@@ -16,9 +16,6 @@
    TYPE   Zen Dots titles · Chakra Petch HUD + buttons · Space Grotesk metadata · Poppins story + dialogue
    LAYOUT scene fills the screen; instruments on the edges; story cards bottom (questions) or centre (narration) */
 :root{color-scheme:dark;--bg:#07050b;--ink:#f4e9d8;--dim:#b8a78d;--amber:#ffb347;--amber-hi:#ffd590;--deep:#c4631a;--ghost:#86dcff;--rose:#ff8fc8;--glass:rgba(14,10,9,.66);--line:rgba(255,179,71,.30);--display:'Zen Dots',system-ui,sans-serif;--hud:'Chakra Petch',system-ui,sans-serif;--tech:'Space Grotesk',system-ui,sans-serif;--body:'Poppins',system-ui,sans-serif}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#07050b;--ink:#f4e9d8}}
-:root[data-theme="dark"]{--bg:#07050b;--ink:#f4e9d8}
-:root[data-theme="light"]{--bg:#07050b;--ink:#f4e9d8}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
@@ -90,20 +87,12 @@ h1::after{color:#ff5fa8;opacity:.45;mix-blend-mode:screen;animation:gl2 4s infin
 #ageReadout{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font:600 13px/1 var(--hud);color:var(--dim)}
 #ageNow{color:var(--amber-hi);font-size:16px;text-shadow:0 0 10px rgba(255,190,100,.5)}
 #ageNow::after{content:' years';font-size:11px;color:var(--dim);margin-left:4px}
-#ages{display:none;justify-content:space-between;list-style:none;margin:0;padding:0;position:relative}
-#ages li{display:grid;justify-items:center;gap:7px;font-size:13px;color:var(--dim)}
-#ages li i{width:13px;height:13px;border-radius:50%;border:1px solid var(--line);background:var(--bg);transition:all .5s}
-#ages li.done i{background:var(--amber);border-color:var(--amber);box-shadow:0 0 10px var(--amber)}
-#ages li.cur i{border-color:var(--amber-hi);box-shadow:0 0 0 4px rgba(255,180,80,.18),0 0 14px var(--amber);animation:pulse 1.6s infinite}
-#ages li.cur{color:var(--amber-hi)}
-@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,180,80,0),0 0 18px var(--amber)}}
 .toggles{display:flex;gap:8px}
 .tg{background:rgba(10,7,6,.55);border:1px solid var(--line);color:var(--dim);font:500 13px/1 var(--hud);padding:9px 11px;border-radius:2px;min-height:36px}
 .tg[aria-pressed="true"]{color:var(--amber-hi);border-color:var(--amber)}
 #counter{position:fixed;left:max(16px,3vw);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:10;font:500 13px/1.3 var(--hud);color:var(--dim);opacity:0;transition:opacity 1s;pointer-events:none}
 #counter.show{opacity:1}
 #vhint{position:fixed;right:max(16px,3vw);top:calc(74px + env(safe-area-inset-top,0px));z-index:10;font:400 13px/1.45 var(--tech);color:var(--dim);text-align:right;opacity:0;transition:opacity 1.2s;pointer-events:none;text-shadow:0 0 8px #000}
-#vhint b{display:block;color:var(--amber);font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 body.journey #vhint{opacity:.8}
 body.cine #vhint{opacity:0}
 @media (max-width:760px),(hover:none){#vhint{display:none}}
@@ -155,6 +144,11 @@ body.cine #vhint{opacity:0}
   transform:translateY(10px) scale(.985);transition:opacity 1.2s,transform 1.2s cubic-bezier(.22,.61,.36,1)}
 #finaleText.boxed p.show{transform:none}
 #finaleText.boxed small{margin-top:14px}
+/* on wider screens the box keeps clear of the menu button and the observer rail on the left (kept centred) */
+@media (min-width:761px){
+  #finaleText.boxed{top:calc(50% - 3vh);padding:0 calc(max(16px,2.4vw) + 112px)}
+  #finaleText.boxed p{font-size:clamp(.92rem,min(1.9vw,2.2vh),1.42rem)}   /* short screens: fits above the legend */
+}
 
 /* ---------- the observer: every possible life ---------- */
 :root{--o-gold:#ffdcab;--o-gold-hi:#fff0d6;--o-blue:#7fb2ff;--o-cyan:#7fe6ff;--o-violet:#ab9cff;--o-white:#f5f1ea;--o-line:rgba(160,188,255,.17)}
@@ -186,7 +180,10 @@ body.invite #ohint{pointer-events:none}
 #lived{margin-top:5px;display:flex;align-items:center;gap:8px;justify-content:center;min-height:36px;padding:8px 10px;background:rgba(255,220,171,.08);border:1px solid rgba(255,220,171,.42);border-radius:2px;color:var(--o-gold-hi);font:700 13px/1 var(--hud);letter-spacing:.08em;text-transform:uppercase;transition:background .25s,box-shadow .25s}
 #lived:hover,#lived:focus-visible,#lived[aria-pressed="true"]{background:rgba(255,220,171,.18);box-shadow:0 0 22px rgba(255,210,150,.25);outline:none}
 
-#rail{position:fixed;left:max(16px,2.4vw);top:calc(140px + env(safe-area-inset-top,0px));z-index:12;display:grid;gap:6px}
+/* the rail stops above the legend (bottom-left) and wraps into a second column on short screens */
+#rail{position:fixed;left:max(16px,2.4vw);top:calc(140px + env(safe-area-inset-top,0px));z-index:12;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:6px;
+  max-height:calc(100vh - 140px - 16px - 166px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+#rail .rb:hover,#rail .rb:focus-visible{z-index:1}
 /* the observer controls stay folded behind one small menu button until it is opened */
 #menuBtn{position:fixed;left:max(16px,2.4vw);top:calc(92px + env(safe-area-inset-top,0px));z-index:13;width:36px;height:36px}
 #menuBtn[aria-expanded="true"]{color:var(--o-gold-hi);border-color:rgba(255,220,171,.5)}
@@ -286,33 +283,45 @@ body.zoomed .tlbl.age{opacity:0}
   #hud{grid-template-columns:minmax(0,1fr) auto;gap:10px}
   #lifebar{grid-column:1/-1;grid-row:2}
   .brand span{display:none}
-  #ages li{font-size:0;gap:0}
-  #ages li i{width:11px;height:11px}
   #lifebar .track{top:5px}
   #lifebar{padding-top:0}
   #qpanel{padding:18px 18px 14px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
   .qhint{display:none}
   #counter{display:none}
-  /* folded: one menu button, bottom centre. Open: it moves to the bottom-left corner and the controls fill the
-     rest of the bottom edge (wrapping onto a second row on narrow phones), with the legend just above them */
-  #menuBtn{top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:34px;height:34px}
-  body.menu-open #menuBtn{left:8px;transform:none}
-  #rail{top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50px;right:8px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 3px}
-  .rb{width:32px;height:32px}
-  .rb svg{width:16px;height:16px}
-  .rb::after{display:none}
-  .rb.sep{margin-top:0;margin-left:5px}
-  #legend{bottom:calc(88px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);max-width:none;display:flex;gap:12px;padding:6px 10px;white-space:nowrap;background:rgba(3,5,12,.6)}
   body.menu-open #tpanel{bottom:calc(88px + env(safe-area-inset-bottom,0px));max-height:calc(50vh - 30px)}
-  #legend .lt,#legend b,#lived{display:none}
-  #legend .lg .st{display:inline;color:#aeb8cf}
-  .lg{gap:6px}
-  body.rp #legend{opacity:0;pointer-events:none}
   #tpanel{left:8px;right:8px;top:auto;bottom:calc(58px + env(safe-area-inset-bottom,0px));width:auto;max-height:50vh;padding:12px 16px 18px;transform:translateY(26px)}
   #tpanel.show{transform:none}
   .tp-title{font-size:1.45rem}
   #ohint{display:none}
   #finaleText{top:calc(70px + env(safe-area-inset-top,0px))}
+  /* the ending box sits between the header and the controls along the bottom edge */
+  #finaleText.boxed{top:calc(50% - 40px)}
+  #finaleText.boxed p{font-size:clamp(.74rem,min(3.7vw,1.9vh),1rem);line-height:1.45;padding:14px 16px}
+}
+/* phones, and short landscape screens (phones turned sideways): the observer controls go along the bottom edge */
+@media (max-width:760px),(max-height:500px){
+  /* folded: one menu button, bottom centre. Open: it moves to the bottom-left corner and the controls fill the
+     rest of the bottom edge (wrapping onto a second row on narrow phones), with the legend just above them */
+  #menuBtn{top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:34px;height:34px}
+  body.menu-open #menuBtn{left:8px;transform:none}
+  #rail{top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50px;right:8px;flex-direction:row;max-height:none;justify-content:center;gap:4px 3px}
+  .rb{width:32px;height:32px}
+  .rb svg{width:16px;height:16px}
+  .rb::after{display:none}
+  .rb.sep{margin-top:0;margin-left:5px}
+  #legend{bottom:calc(88px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);max-width:none;display:flex;gap:12px;padding:6px 10px;white-space:nowrap;background:rgba(3,5,12,.6)}
+  #legend .lt,#legend b,#lived{display:none}
+  #legend .lg .st{display:inline;color:#aeb8cf}
+  .lg{gap:6px}
+  body.rp #legend{opacity:0;pointer-events:none}
+}
+@media (max-height:500px) and (min-width:761px){
+  #rail{flex-wrap:nowrap}                                   /* one row: there is room across */
+  #legend{bottom:calc(52px + env(safe-area-inset-bottom,0px))}
+  #finaleText.boxed{top:calc(50% - 16px);padding:0 16px}
+  #finaleText.boxed p{font-size:.8rem;line-height:1.4;padding:10px 16px}
+  body.menu-open #finaleText{opacity:0;transition:opacity .4s}   /* no room for the ending and the controls together */
+  body.menu-open #tpanel{max-height:calc(100vh - 84px - 56px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 }
 @media (prefers-reduced-motion: reduce){
   h1::before,h1::after,.cta::after{animation:none}
@@ -347,14 +356,14 @@ body.zoomed .tlbl.age{opacity:0}
 
 <header id="hud">
   <div class="brand"><b>UNLIVED</b><span>Timeline monitor</span></div>
-  <div id="lifebar"><div class="track"><div class="fill" id="fill"></div></div><div id="ageReadout"><span id="ageNow">17</span><span id="ageEnd">63</span></div><ol id="ages" aria-hidden="true"></ol></div>
+  <div id="lifebar"><div class="track"><div class="fill" id="fill"></div></div><div id="ageReadout"><span id="ageNow">17</span><span id="ageEnd">63</span></div></div>
   <div class="toggles">
     <button class="tg" id="tSound" aria-pressed="true">Sound on</button>
     <button class="tg" id="tVoice" aria-pressed="false">Voice off</button>
   </div>
 </header>
 <div id="counter">Unlived lives branched<b id="count">000</b></div>
-<div id="vhint" aria-hidden="true"><b id="vmode">Third person</b>Scroll ↑ first person · scroll ↓ third person · right-drag to orbit · hold Space to hurry</div>
+<div id="vhint" aria-hidden="true">Right-drag to orbit · hold Space to hurry</div>
 
 <section id="qpanel" class="panel" aria-live="polite">
   <div class="qmeta"><span id="qage"></span><span id="qnum"></span></div>
@@ -411,6 +420,7 @@ window.__unlivedT = setTimeout(function(){ if(!window.__unlivedReady){ var f=doc
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="story.js"></script>
 <script src="timelines.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/renderers/CSS2DRenderer.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/libs/fflate.min.js"></script>
@@ -418,165 +428,16 @@ window.__unlivedT = setTimeout(function(){ if(!window.__unlivedReady){ var f=doc
 <script>
 {
 /* =========================================================
-   STORY — seven life choices
+   STORY — seven life choices and their side events live in story.js
    ========================================================= */
-const LIFE = [
- { age:17, chapter:'The First Compromise', major:true,
-   q:'Two acceptance letters lie on the kitchen table. One is for the thing you love. One is for the thing your family prays you’ll choose. And underneath both, a quieter voice whispers: neither.',
-   options:[
-    { label:'Study what you love — art', glimpse:'a painter with paint under every nail', trait:'bold',
-      narr:'You chose the thing that makes your heart loud. The money will be thin for a long time. But you will never once wonder who you are.',
-      found:'You became the painter. Your first exhibition was in a café with six chairs, and you cried when a stranger bought the smallest canvas.',
-      cost:'Rent was a constant ache. You missed your sister’s wedding because you couldn’t afford the flight, and painted her a gift instead.',
-      quote:'You were poor in everything except a reason to wake up.' },
-    { label:'Study what’s safe — medicine', glimpse:'a doctor with steady, tired hands', trait:'safe',
-      narr:'You chose the safe road, and it was steep anyway. Long nights, borrowed sleep. One day a stranger will live because you were there.',
-      found:'You became a doctor. You held the hands of hundreds of strangers in their worst hour, and some of them still send you cards.',
-      cost:'You stopped drawing in your second year. Sometimes, in the margin of a patient chart, your pen still sketches a bird without asking.',
-      quote:'You saved so many lives that you forgot to live your own.' },
-    { label:'Take neither — go see the world', glimpse:'a wanderer with a passport full of stamps', trait:'free',
-      narr:'You folded both letters into a paper boat and bought a one-way ticket. Your mother didn’t speak to you for a month. The world spoke to you every day.',
-      found:'You slept on rooftops, learned four languages badly and one perfectly, and met strangers who became your family.',
-      cost:'You never had a place that was yours. At thirty you had a thousand friends and nobody who knew your middle name.',
-      quote:'You saw the whole world, and the world never once saw you stay.' }
-   ]},
- { age:19, chapter:'The Night You Choose', major:false,
-   q:'2:07 a.m. Your best friend is on the phone, voice breaking. They need you — six hours away by train. The exam that decides your scholarship is at nine.',
-   options:[
-    { label:'Get on the night train', glimpse:'a friend who never forgot that night', trait:'heart',
-      narr:'You missed the exam. But years from now, at your lowest, the person you rode through the night for will be the one standing at your door.',
-      found:'You sat with them on a hospital floor until sunrise. They told you, years later, that you were the reason they stayed.',
-      cost:'You failed the exam and lost the scholarship. A whole year went into catching up, and you were bitter about it longer than you admit.',
-      quote:'Some grades are written on paper. Others are written on people.' },
-    { label:'Stay and sit the exam', glimpse:'a perfect score, and a silence', trait:'safe',
-      narr:'You passed with distinction. Your friend said it was fine. It was not fine. Something between you went quiet, and neither of you ever named it.',
-      found:'You aced it. The scholarship opened doors you didn’t even know were there.',
-      cost:'Your friend stopped calling. Ten years later you saw their wedding photos online. You weren’t invited, and you understood why.',
-      quote:'You got the answer right and the question wrong.' }
-   ]},
- { age:24, chapter:'The Price of Leaving', major:true,
-   q:'An email arrives from across the ocean: the job you have worked your whole life for. Everyone you love lives here.',
-   options:[
-    { label:'Take it. Leave.', glimpse:'a city of strangers that slowly became home', trait:'bold',
-      narr:'You packed your life into two suitcases. The first winter was the loneliest of your life. By the second, the barista at the corner café knew your name.',
-      found:'You built the career people write articles about, and learned you could survive anything alone.',
-      cost:'Your grandmother died while you were on a layover. You heard the news in an airport, holding a coffee you never drank.',
-      quote:'Distance is measured in miles. Absence is measured in funerals.' },
-    { label:'Stay with the people you love', glimpse:'Sunday dinners that never stopped', trait:'heart',
-      narr:'You turned it down. Some nights you open that email just to read it again. But on Sundays the table is full, and your chair is never empty.',
-      found:'You were there for every birthday, every crisis, every ordinary Tuesday. Your nieces think you hung the moon.',
-      cost:'You watched people with half your talent become the names you once dreamed of. You clapped for them, and went home quiet.',
-      quote:'You stayed for everyone, and kept wondering who you would have been if you had gone.' }
-   ]},
- { age:28, chapter:'The Price of Staying', major:true,
-   q:'Someone you love asks you to build a life together. You love them. You’re just not sure you’re ready to be sure.',
-   options:[
-    { label:'Say yes', glimpse:'a home with two names on the door', trait:'heart',
-      narr:'You said yes before your fear could finish its sentence. It will not always be easy. But you will never again wake up alone in the dark.',
-      found:'You married them under fairy lights in a friend’s backyard. Thirty years later they still make your tea exactly right.',
-      cost:'You gave up the version of you that belonged to no one. Some nights you missed that stranger, then felt guilty for missing them.',
-      quote:'Love is not finding the right person. It is choosing them again every morning.' },
-    { label:'Ask them to wait', glimpse:'a love put on pause', trait:'safe',
-      narr:'You asked for time. They gave it to you — and then they gave their heart to someone else. You wish them well. You mostly mean it.',
-      found:'You took the time you needed and found yourself first. When love came around again, you were finally ready to hold it.',
-      cost:'By the time you were sure, they were gone. You still keep a voicemail from them that you have never deleted.',
-      quote:'“Not yet” is a door that sometimes only opens once.' },
-    { label:'Walk away', glimpse:'freedom, and an empty passenger seat', trait:'free',
-      narr:'You chose freedom. Every room, every decision, every silence became yours alone. Most days, it is enough.',
-      found:'Nothing held you back. You moved cities on a whim and built a life without a single compromise.',
-      cost:'At fifty you realised you had never let anyone close enough to hurt you — or to truly know you.',
-      quote:'You guarded your heart so well that nothing ever reached it.' }
-   ]},
- { age:35, chapter:'The Cost of Success', major:false,
-   q:'There is an idea that will not leave you alone. Chasing it means betting everything you have saved, and walking out of a safe, steady job.',
-   options:[
-    { label:'Take the leap', glimpse:'a dream with your name on the door', trait:'bold',
-      narr:'You bet on yourself. Some years you will eat noodles for dinner and wonder what you have done. But every failure and every win will be yours.',
-      found:'It nearly broke you, twice. The third time it worked, and you built something that outlived all your doubts.',
-      cost:'Your savings vanished in two years. One night you sat in a parked car for an hour because you couldn’t face going inside.',
-      quote:'The cliff was terrifying. The view from never jumping would have been worse.' },
-    { label:'Stay safe', glimpse:'a steady paycheck and a quiet “what if”', trait:'safe',
-      narr:'You kept the steady job. The bills are always paid. And in a drawer, the notebook full of your idea waits patiently, like an old dog.',
-      found:'Your family never worried about money. You took them on holidays and paid for your parents’ new roof.',
-      cost:'Ten years later someone else built your idea. You saw it on the news and turned the television off.',
-      quote:'Safety is a beautiful house with no windows.' }
-   ]},
- { age:47, chapter:'The Last Duty', major:true,
-   q:'Your mother is ill. The doctors say months, maybe a year. Your career has never been higher, and the next promotion is yours if you stay.',
-   options:[
-    { label:'Step away and care for her', glimpse:'afternoons by a window, holding her hand', trait:'heart',
-      narr:'You walked away from the corner office to sit beside a hospital bed. She taught you her recipes in those months. You wrote every one of them down.',
-      found:'You had a whole year of mornings with her. She told you who she was before she was your mother.',
-      cost:'Your career never quite recovered. Younger names filled the rooms you had built.',
-      quote:'Nobody at the end of their life wishes for one more day at the office.' },
-    { label:'Keep climbing, send money', glimpse:'a corner office, and a call that came too late', trait:'bold',
-      narr:'You paid for the best doctors and the best room. You called every evening. And one evening you called, and nobody picked up.',
-      found:'You reached the top of your field. Your name is on a building.',
-      cost:'You were in a meeting when she passed. Her last words were a question: whether you were on your way.',
-      quote:'You gave her everything money could buy, except the one thing she asked for.' }
-   ]},
- { age:63, chapter:'The Open Door', major:true,
-   q:'A message from an old friend you hurt, decades ago. Just three words: “Can we talk?”',
-   options:[
-    { label:'Call them and say sorry', glimpse:'two old friends laughing like teenagers', trait:'heart',
-      narr:'Your voice shook. So did theirs. Forty years of silence fell apart in four minutes, and you laughed as if no time had passed at all.',
-      found:'You met for coffee, then every week. The last years of your life had an old friend in them, and that changed everything.',
-      cost:'Saying sorry meant admitting you had been wrong for forty years. Your pride took a long time to forgive you.',
-      quote:'It is never too late to say it. It is only too late when one of you is gone.' },
-    { label:'Let the past stay buried', glimpse:'an unopened message, forever', trait:'safe',
-      narr:'You let the message sit. The next spring you learned they had passed. Their family said they kept a photo of the two of you on their desk.',
-      found:'You kept your peace, your version of the story, and your pride.',
-      cost:'They died the next spring. You sat with the unopened message for a long, long time.',
-      quote:'Silence feels safe, until it becomes permanent.' }
-   ]}
-];
+const LIFE = window.UNLIVED_LIFE;
+const SIDE_EVENTS = window.UNLIVED_SIDE_EVENTS;
 const EPITHET = {
   heart:{ name:'The one who stayed for love', quote:'You were never the richest person in the room. You were the one people called at 2 a.m.' },
   bold:{ name:'The one who jumped', quote:'You traded comfort for wonder, again and again, and the scars were worth the view.' },
   safe:{ name:'The careful keeper', quote:'You kept everyone safe. At the end, you are allowed to wonder what you were keeping them safe from.' },
   free:{ name:'The unbound', quote:'You belonged to no one, so the whole sky was yours — and so was the silence.' }
 };
-
-/* These are deliberately scheduled between the seven visible life nodes.
-   They are consequences, not extra branches in the observer tree. */
-const SIDE_EVENTS = [
-  {id:'first-studio', age:18, chapter:'Your Sister’s Future', requires:{choice:{chapter:0, value:0}}, q:'Your family asks you to abandon art for one year and take a paying job. The money would prevent your sister from leaving school. What do you do?', options:[
-    {label:'Take the job and keep painting at night', glimpse:'a life divided between duty and the canvas', narr:'You took the job. It saved your sister’s place, but the years afterward were built around a promise that nobody else remembered making.'},
-    {label:'Refuse and protect the life you chose', glimpse:'a door closed on the family table', narr:'You protected the work. Your sister stayed angry for years, and success never completely paid for that silence.'}
-  ]},
-  {id:'first-clinic', age:18, chapter:'The Signature', requires:{choice:{chapter:0, value:1}}, q:'A senior doctor asks you to sign off on a mistake made by someone powerful. Reporting it could end your training. What do you do?', options:[
-    {label:'Report it', glimpse:'a career nearly ended before it began', narr:'You reported it. You lost the placement, but years later people trusted your name because of the choice you made when nobody was watching.'},
-    {label:'Sign and stay quiet', glimpse:'a clean record with a mark beneath it', narr:'You stayed. The patient recovered, but the knowledge that you had protected your future stayed with you longer than the promotion did.'}
-  ]},
-  {id:'friend-promise', age:22, chapter:'The Shared Risk', requires:{choice:{chapter:1, value:0}}, q:'Your friend has rebuilt their life and asks you to join a risky venture. It could make both of you independent, or leave you both broke. What do you say?', options:[
-    {label:'Risk it together', glimpse:'two names on an uncertain lease', narr:'You risked your savings on the friendship. It failed first, then taught you both how to build something without pretending it was safe.'},
-    {label:'Keep the friendship separate from money', glimpse:'love protected from the ledger', narr:'You protected the friendship from the business. It survived, but a part of you always wondered what the two of you might have made.'}
-  ]},
-  {id:'friend-gallery', age:39, chapter:'The Gallery Offer', requires:{choice:{chapter:1, value:0}, side:{id:'friend-promise', value:0}}, q:'Twenty years later, your friend offers you a place in their new art gallery. The gallery is struggling and your own career is stable. What do you do?', options:[
-    {label:'Leave my job and save it with them', glimpse:'a second beginning built on an old promise', narr:'You kept the promise in the most expensive way possible. The gallery survived, and your life changed direction because you chose a person over a safe title.'},
-    {label:'Invest money, but keep my own life', glimpse:'help offered without surrendering the road', narr:'You helped without disappearing into their dream. The friendship survived the boundary, though neither of you got exactly what you once imagined.'}
-  ]},
-  {id:'ocean-return', age:26, chapter:'The Family Business', requires:{choice:{chapter:2, value:0}}, q:'Your family asks you to return permanently to run the small business that supported you growing up. The offer abroad has just become permanent. What do you choose?', options:[
-    {label:'Return and take responsibility', glimpse:'a future exchanged for a family name', narr:'You returned. The business survived, and so did the family, but sometimes you caught yourself measuring the life you saved against the life you left.'},
-    {label:'Stay abroad and send what I can', glimpse:'love carried across an ocean', narr:'You stayed. Money solved some problems; distance became the one it could not.'}
-  ]},
-  {id:'shared-home', age:31, chapter:'Two Careers, One Home', requires:{choice:{chapter:3, value:0}}, q:'Your partner is offered a life-changing job in another country. Your own work is finally becoming successful. Whose opportunity do you choose?', options:[
-    {label:'Follow them and start again', glimpse:'love carried into an unfamiliar city', narr:'You followed. The relationship deepened, but the version of your career that might have existed there became one of your private ghosts.'},
-    {label:'Ask them to stay for my chance', glimpse:'a love tested by the shape of ambition', narr:'They stayed. You became successful, and years later you had to ask whether success was worth making someone else smaller.'}
-  ]},
-  {id:'idea-debt', age:39, chapter:'The Investor’s Price', requires:{choice:{chapter:4, value:0}}, q:'An investor offers enough money to make the idea enormous, but wants you to remove the people who helped you begin. What do you do?', options:[
-    {label:'Take the deal and pay everyone out', glimpse:'success with fewer chairs around the table', narr:'You took the deal. The company grew, and every celebration had one fewer person who remembered the beginning.'},
-    {label:'Refuse and stay small together', glimpse:'a slower life with the first names still there', narr:'You refused. The idea stayed smaller, but the people who built it with you still recognised the life it became.'}
-  ]},
-  {id:'mother-recipe', age:52, chapter:'The House She Left', requires:{choice:{chapter:5, value:0}}, q:'After your mother dies, you discover she left her house to you and your estranged sibling together. Selling it would solve your debts. Keeping it would force a conversation. What do you do?', options:[
-    {label:'Sell it and divide everything fairly', glimpse:'an ending made clean by paperwork', narr:'You sold the house. Nobody could accuse you of cheating, but fairness did not feel the same as forgiveness.'},
-    {label:'Keep it and try to repair the family', glimpse:'old rooms opened to an old wound', narr:'You kept the house long enough for the family to speak honestly. The repair was incomplete, but it was real.'}
-  ]},
-  {id:'last-chair', age:58, chapter:'The Guardian’s Choice', requires:{choice:{chapter:1, value:0}}, q:'The friend you once took the night train for asks you to become the legal guardian of their child. You are older, tired, and the child has other relatives. What do you decide?', options:[
-    {label:'Say yes and rearrange my life', glimpse:'an unexpected final responsibility', narr:'You said yes. Your last chapter became difficult and noisy and full of a love you had not planned for.'},
-    {label:'Say no, but remain present', glimpse:'care with a boundary around it', narr:'You said no to guardianship and yes to being there. It was not the heroic answer, but it was an honest one.'}
-  ]}
-];
 
 /* =========================================================
    helpers
@@ -611,162 +472,60 @@ const sleepReal = ms => new Promise(r=>setTimeout(r,ms));
    ========================================================= */
 
 const sound = {
-  ctx: null, master: null, on: true, fx: null,
-
-  start() {
-    if (this.ctx) return;
-
-    try {
-      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-    } catch (e) {
-      return;
-    }
-
-    const c = this.ctx;
-
-    this.master = c.createGain();
-    this.master.gain.value = this.on ? 1 : 0;
-    this.master.connect(c.destination);
-
-    if (c.state === 'suspended') c.resume();
-
-    // Echo bus for chimes
-    const d = c.createDelay(1);
-    d.delayTime.value = 0.42;
-
-    const fb = c.createGain();
-    fb.gain.value = 0.38;
-
-    const wet = c.createGain();
-    wet.gain.value = 0.35;
-
-    d.connect(fb);
-    fb.connect(d);
-    d.connect(wet);
-    wet.connect(this.master);
-
-    this.fx = c.createGain();
-    this.fx.connect(this.master);
-    this.fx.connect(d);
+  ctx:null, master:null, on:true, fx:null,
+  start(){
+    if(this.ctx) return;
+    try{ this.ctx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return; }
+    const c=this.ctx;
+    this.master=c.createGain(); this.master.gain.value=this.on?1:0; this.master.connect(c.destination);
+    if(c.state==='suspended') c.resume();
+    // echo bus for chimes
+    const d=c.createDelay(1); d.delayTime.value=.42;
+    const fb=c.createGain(); fb.gain.value=.38;
+    const wet=c.createGain(); wet.gain.value=.35;
+    d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(this.master);
+    this.fx=c.createGain(); this.fx.connect(this.master); this.fx.connect(d);
   },
-
-  set(v) {
-    this.on = v;
-
-    if (this.master) {
-      this.master.gain.setTargetAtTime(
-        v ? 1 : 0,
-        this.ctx.currentTime,
-        0.3
-      );
-    }
-
-    if (!v) treeMusic.pause();
-    else if (treeMusicStarted && !treeMusic.ended) treeMusic.play().catch(console.error);
+  set(v){
+    this.on=v;
+    if(this.master) this.master.gain.setTargetAtTime(v?1:0, this.ctx.currentTime, .3);
+    if(!v) treeMusic.pause();
+    else if(treeMusicStarted && !treeMusic.ended) treeMusic.play().catch(console.error);
   },
-
-  chime(k) {
-    if (!this.ctx) return;
-
-    const c = this.ctx, t = c.currentTime;
-    const scale = [392, 440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5];
-
-    [0, 2, 4].forEach((s, n) => {
-      const f = scale[(k + s) % scale.length];
-
-      const o = c.createOscillator();
-      o.type = n === 1 ? 'triangle' : 'sine';
-      o.frequency.value = f;
-
-      const g = c.createGain();
-      g.gain.setValueAtTime(0, t + n * 0.09);
-      g.gain.linearRampToValueAtTime(0.16, t + n * 0.09 + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + n * 0.09 + 2.6);
-
-      o.connect(g);
-      g.connect(this.fx);
-      o.start(t + n * 0.09);
-      o.stop(t + n * 0.09 + 2.7);
+  chime(k){
+    if(!this.ctx) return;
+    const c=this.ctx, t=c.currentTime, scale=[392,440,523.25,587.33,659.25,783.99,880,1046.5];
+    [0,2,4].forEach((s,n)=>{
+      const o=c.createOscillator(), g=c.createGain(), t0=t+n*.09;
+      o.type=n===1?'triangle':'sine'; o.frequency.value=scale[(k+s)%scale.length];
+      g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(.16,t0+.02); g.gain.exponentialRampToValueAtTime(.0001,t0+2.6);
+      o.connect(g); g.connect(this.fx); o.start(t0); o.stop(t0+2.7);
     });
   },
-
-  whoosh(dur = 2.2) {
-    if (!this.ctx) return;
-
-    const c = this.ctx, t = c.currentTime;
-    const len = Math.floor(c.sampleRate * dur);
-    const buf = c.createBuffer(1, len, c.sampleRate);
-    const ch = buf.getChannelData(0);
-
-    for (let i = 0; i < len; i++) {
-      ch[i] = Math.random() * 2 - 1;
-    }
-
-    const src = c.createBufferSource();
-    src.buffer = buf;
-
-    const bp = c.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.Q.value = 1.4;
-
-    bp.frequency.setValueAtTime(200, t);
-    bp.frequency.exponentialRampToValueAtTime(2600, t + dur * 0.45);
-    bp.frequency.exponentialRampToValueAtTime(500, t + dur);
-
-    const g = c.createGain();
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.22, t + dur * 0.4);
-    g.gain.linearRampToValueAtTime(0, t + dur);
-
-    src.connect(bp);
-    bp.connect(g);
-    g.connect(this.fx);
-
-    src.start(t);
-    src.stop(t + dur);
+  whoosh(dur=2.2){
+    if(!this.ctx) return;
+    const c=this.ctx, t=c.currentTime, len=Math.floor(c.sampleRate*dur), buf=c.createBuffer(1,len,c.sampleRate), ch=buf.getChannelData(0);
+    for(let i=0;i<len;i++) ch[i]=Math.random()*2-1;
+    const src=c.createBufferSource(); src.buffer=buf;
+    const bp=c.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=1.4;
+    bp.frequency.setValueAtTime(200,t); bp.frequency.exponentialRampToValueAtTime(2600,t+dur*.45); bp.frequency.exponentialRampToValueAtTime(500,t+dur);
+    const g=c.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.22,t+dur*.4); g.gain.linearRampToValueAtTime(0,t+dur);
+    src.connect(bp); bp.connect(g); g.connect(this.fx); src.start(t); src.stop(t+dur);
   },
-
-  boom() {
-    if (!this.ctx) return;
-
-    const c = this.ctx, t = c.currentTime;
-
-    const o = c.createOscillator();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(90, t);
-    o.frequency.exponentialRampToValueAtTime(32, t + 2.5);
-
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.5, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 3.5);
-
-    o.connect(g);
-    g.connect(this.master);
-
-    o.start(t);
-    o.stop(t + 3.6);
-
+  boom(){
+    if(!this.ctx) return;
+    const c=this.ctx, t=c.currentTime, o=c.createOscillator(), g=c.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(90,t); o.frequency.exponentialRampToValueAtTime(32,t+2.5);
+    g.gain.setValueAtTime(.5,t); g.gain.exponentialRampToValueAtTime(.0001,t+3.5);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t+3.6);
     this.whoosh(3.2);
   },
-
-  tick() {
-    if (!this.ctx) return;
-
-    const c = this.ctx, t = c.currentTime;
-
-    const o = c.createOscillator();
-    o.type = 'square';
-    o.frequency.value = 1800;
-
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.03, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-
-    o.connect(g);
-    g.connect(this.master);
-
-    o.start(t);
-    o.stop(t + 0.06);
+  tick(){
+    if(!this.ctx) return;
+    const c=this.ctx, t=c.currentTime, o=c.createOscillator(), g=c.createGain();
+    o.type='square'; o.frequency.value=1800;
+    g.gain.setValueAtTime(.03,t); g.gain.exponentialRampToValueAtTime(.0001,t+.05);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t+.06);
   }
 };
 // the file is already trimmed past its spoken intro; it starts the moment he sits on the throne
@@ -950,11 +709,11 @@ const fig = (()=>{
   ring.rotation.x=-Math.PI/2; ring.position.y=.07; g.add(ring);
   g.rotation.y = Math.PI;
   scene.add(g);
-  return {g, proc, upper, L, R, aL, aR, head, ring, mat, rig:null, eyes:null, phase:0, walkB:0, speed:0, heading:Math.PI, gy:0, gp:0,
+  return {g, proc, upper, L, R, aL, aR, head, ring, mat, rig:null, phase:0, walkB:0, speed:0, heading:Math.PI, gy:0, gp:0,
     stride:STRIDE, gaitW:0, close:null, pel:{x:0,y:0,z:0}, sitU:0, sitV:0, sitP:{z:-.49, y:-.42}, adj:{l:{z:0,y:0}, r:{z:0,y:0}}};
 })();
 
-const state = { mode:'loading', k:0, qn:0, walking:false, sitB:0, hoverStub:-1, hoverRI:-1, sel:-1, skip:false };
+const state = { mode:'loading', k:0, qn:0, walking:false, sitB:0, hoverStub:-1, skip:false };
 let time = 0;
 
 /* --- loading the real figure --- */
@@ -1023,9 +782,7 @@ async function loadFigure(){
   obj.traverse(o=>{ if(o.isMesh){ [].concat(o.material).forEach(m=>m&&m.dispose()); o.material=mat; o.frustumCulled=false; } });
   const S=.01; obj.scale.setScalar(S);           // centimetres → metres (1.86 m tall)
   fig.g.add(obj); fig.proc.visible=false;
-  fig.rig=rig; fig.model=obj;
-  const eL=obj.getObjectByName('eye_l'), eR=obj.getObjectByName('eye_r');
-  if(eL && eR) fig.eyes=[eL, eR];                // first-person camera sits just in front of these
+  fig.rig=rig;
   delete M.fbx;
 }
 const figureReady = loadFigure().catch(err=>{ console.warn('[unlived] using the simple figure:', err); });
@@ -1231,7 +988,7 @@ const tree = (()=>{
 /* ---------- camera ---------- */
 const cam = { mode:'intro', pos:new V3(), look:new V3(), speed:2.2, node:new V3(), shake:0, narrT:0 };
 const curLook = new V3(0,20,-70);
-let introAng = 0.3, controls = null;
+let introAng = 0.3;
 camera.position.set(0, 26, 0);
 function followPos(){ return fig.g.position.clone().add(new V3(0, 3.1*mf, 7.4*mf)); }
 function followLook(){ return fig.g.position.clone().add(new V3(0, 1.1, -5)); }
@@ -1256,76 +1013,35 @@ function updateCamera(dt){
   camera.lookAt(curLook);
 }
 function setCam(mode, node, speed=2.2){ cam.mode=mode; if(node) cam.node.copy(node); cam.speed=speed; if(mode==='narr') cam.narrT=time; resetOrbit(); }
-/* ---------- viewing: first person (scroll up / down) and orbiting him (right-click + drag) ----------
+/* ---------- viewing: orbiting him (right-click + drag) ----------
    The cinematic camera above is left as it is; what is rendered comes from viewCam, which follows it and
-   adds the viewer's own choices on top: an orbit around the figure, and a blend into his eyes. In the final
-   (observer) scene the orbit moves the observer camera itself, so picking stays exact there. */
+   adds the viewer's orbit around the figure on top. In the final (observer) scene the orbit moves the
+   observer camera itself, so picking stays exact there. */
 const viewCam = camera.clone();
 composer.passes[0].camera = viewCam;
-const view = { fp:0, fpT:0, fpPitch:-.12, yaw:0, pitch:0, tYaw:0, tPitch:0, fYaw:0, fPitch:0, tfYaw:0, tfPitch:0, drag:null, acc:0, accT:0 };
-const _vp=new V3(), _vl=new V3(), _pv=new V3(), _rel=new V3(), _lrel=new V3(), _ax=new V3(), _eye=new V3(), _eyeS=new V3(), _e2=new V3(),
-  _vq=new THREE.Quaternion(), _vm=new THREE.Matrix4();
-const FP_MODES = ['follow','question','overview','narr','custom'];
-const FP_AHEAD = .2;   // metres in front of the eyes (the nose tip is ~.11)
-// near the throne his eyes would end up inside the rising dais, the throne's back and his own sitting body, and
-// the close near plane makes the dais's stacked gold inlays flicker: hand the view back to the camera behind him
-const FP_THRONE_EJECT = 11;   // metres from the throne
-function nearThrone(){ return !!throne && state.k>=LIFE.length && Math.hypot(fig.g.position.x-T.x, fig.g.position.z-T.z) < FP_THRONE_EJECT; }
-function fpAllowed(){ return FP_MODES.includes(cam.mode) && !['loading','intro','title','observer','finale-seq'].includes(state.mode) && !nearThrone(); }
-function setFP(on){
-  if(on && !fpAllowed()) return;
-  view.fpT = on ? 1 : 0;
-  if(!on){ view.tfYaw=0; view.tfPitch=0; }
-  const m=$('#vmode'); if(m) m.textContent = on ? 'First person' : 'Third person';
-}
+const view = { yaw:0, pitch:0, tYaw:0, tPitch:0, drag:null };
+const _vp=new V3(), _vl=new V3(), _pv=new V3(), _rel=new V3(), _lrel=new V3(), _ax=new V3();
+const ORBIT_MODES = ['follow','question','overview','narr','custom'];
 // a new cinematic shot eases any orbit back to the director's framing
 function resetOrbit(){ view.yaw=shortAngle(view.yaw); view.tYaw=0; view.tPitch=0; }
-function eyePoint(out){
-  if(fig.eyes){ fig.eyes[0].getWorldPosition(out); fig.eyes[1].getWorldPosition(_e2); out.add(_e2).multiplyScalar(.5); }
-  else { fig.head.getWorldPosition(out); out.y+=.03; }
-  // far enough ahead of the eyes, along the way he is looking, that the nose, eyeballs and mouth stay
-  // behind the near plane, even when looking down at a fork or turning the head
-  const h=fig.g.rotation.y+view.fYaw; out.x+=Math.sin(h)*FP_AHEAD; out.z+=Math.cos(h)*FP_AHEAD;
-  return out;
-}
 function applyView(dt){
   camera.updateMatrixWorld();          // picking and the observer still use the cinematic camera's matrices
   viewCam.copy(camera, false);
-  if(view.fpT && !fpAllowed()) setFP(false);
-  if(!FP_MODES.includes(cam.mode)){ view.tYaw=0; view.tPitch=0; }
+  if(!ORBIT_MODES.includes(cam.mode)){ view.tYaw=0; view.tPitch=0; }
   const k=1-Math.exp(-dt*(RM?30:7));
   view.yaw+=(view.tYaw-view.yaw)*k; view.pitch+=(view.tPitch-view.pitch)*k;
-  view.fYaw+=(view.tfYaw-view.fYaw)*k; view.fPitch+=(view.tfPitch-view.fPitch)*k;
-  view.fp+=(view.fpT-view.fp)*(1-Math.exp(-dt*(RM?30:2.8)));
-  if(view.fp<1e-3 && view.fpT===0) view.fp=0;
-  const orb=Math.abs(view.yaw)>1e-4 || Math.abs(view.pitch)>1e-4;
-  if(!orb && !view.fp) return;
+  if(Math.abs(view.yaw)<=1e-4 && Math.abs(view.pitch)<=1e-4) return;
+  // turn the whole shot rigidly about the figure, so the framing is kept as the view swings round him
   _vp.copy(camera.position); _vl.copy(curLook);
-  if(orb){
-    // turn the whole shot rigidly about the figure, so the framing is kept as the view swings round him
-    _pv.copy(fig.g.position); _pv.y += lerp(1.05, .85, state.sitB);
-    _rel.copy(_vp).sub(_pv); _lrel.copy(_vl).sub(_pv);
-    _rel.applyAxisAngle(UP, view.yaw); _lrel.applyAxisAngle(UP, view.yaw);
-    const len=_rel.length()||1, e0=Math.asin(clampPM(_rel.y/len));
-    const pe=Math.max(-.12-e0, Math.min(1.3-e0, view.pitch));
-    _ax.set(-_rel.z, 0, _rel.x); if(_ax.lengthSq()>1e-8){ _ax.normalize(); _rel.applyAxisAngle(_ax, pe); _lrel.applyAxisAngle(_ax, pe); }
-    _vp.copy(_pv).add(_rel); _vl.copy(_pv).add(_lrel);
-    _vp.y=Math.max(_vp.y, fig.g.position.y+.35);
-  }
+  _pv.copy(fig.g.position); _pv.y += lerp(1.05, .85, state.sitB);
+  _rel.copy(_vp).sub(_pv); _lrel.copy(_vl).sub(_pv);
+  _rel.applyAxisAngle(UP, view.yaw); _lrel.applyAxisAngle(UP, view.yaw);
+  const len=_rel.length()||1, e0=Math.asin(clampPM(_rel.y/len));
+  const pe=Math.max(-.12-e0, Math.min(1.3-e0, view.pitch));
+  _ax.set(-_rel.z, 0, _rel.x); if(_ax.lengthSq()>1e-8){ _ax.normalize(); _rel.applyAxisAngle(_ax, pe); _lrel.applyAxisAngle(_ax, pe); }
+  _vp.copy(_pv).add(_rel); _vl.copy(_pv).add(_lrel);
+  _vp.y=Math.max(_vp.y, fig.g.position.y+.35);
   viewCam.position.copy(_vp); viewCam.lookAt(_vl);
-  if(view.fp){
-    fig.g.updateMatrixWorld(true);
-    eyePoint(_eye);
-    if(view.fp<.02) _eyeS.copy(_eye); else _eyeS.lerp(_eye, 1-Math.exp(-dt*14));   // soften the step bob a little
-    // walking he looks ahead along the road; at a decision he looks down at the roads that fork before him
-    view.fpPitch += ((cam.mode==='question' ? -.45 : -.12) - view.fpPitch)*(1-Math.exp(-dt*2.5));
-    const yw=fig.g.rotation.y+view.fYaw, pt=view.fpPitch+view.fPitch;
-    _e2.set(Math.sin(yw)*Math.cos(pt), Math.sin(pt), Math.cos(yw)*Math.cos(pt)).add(_eyeS);
-    _vm.lookAt(_eyeS, _e2, UP); _vq.setFromRotationMatrix(_vm);
-    const e=E.inOut(Math.min(1, view.fp));
-    viewCam.position.lerp(_eyeS, e); viewCam.quaternion.slerp(_vq, e);
-    viewCam.near=lerp(camera.near, .04, e); viewCam.updateProjectionMatrix();
-  }
   viewCam.updateMatrixWorld();
 }
 // final scene: right-drag orbits the observer camera around him (and lets it come close enough to see him)
@@ -1345,19 +1061,10 @@ function moveOrbit(e){
   const dx=e.clientX-view.drag.x, dy=e.clientY-view.drag.y; view.drag.x=e.clientX; view.drag.y=e.clientY;
   const kx=Math.PI*2.2/Math.max(700, innerWidth), ky=Math.PI*1.2/Math.max(500, innerHeight);
   if(observing()) orbitObserver(-dx*kx, dy*ky);
-  else if(view.fpT>.5){ view.tfYaw-=dx*kx*.8; view.tfPitch=Math.max(-1.1, Math.min(.9, view.tfPitch-dy*ky*.8)); }   // look around, from his eyes
   else { view.tYaw-=dx*kx; view.tPitch=Math.max(-1.45, Math.min(1.45, view.tPitch+dy*ky)); }
 }
 function endOrbit(e){ if(!view.drag || e.pointerId!==view.drag.id) return; view.drag=null; canvas.style.cursor=''; }
 canvas.addEventListener('contextmenu', e=>e.preventDefault());   // only inside the 3D scene
-addEventListener('wheel', e=>{
-  if(state.mode==='observer' || !fpAllowed()) return;
-  const sc=e.target.closest && e.target.closest('#qpanel,#tpanel'); if(sc && sc.scrollHeight>sc.clientHeight+2) return;
-  const now=performance.now(); if(now-view.accT>350) view.acc=0; view.accT=now;
-  view.acc += e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);
-  if(view.acc<=-40){ view.acc=0; setFP(true); } else if(view.acc>=40){ view.acc=0; setFP(false); }
-}, {passive:true});
-
 
 /* =========================================================
    journey state
@@ -1375,11 +1082,7 @@ const optAngle = (i,n) => (i-(n-1)/2) * (n===3 ? .72 : .78);
 function flash(){ const f=$('#flash'); f.classList.add('on'); setTimeout(()=>f.classList.remove('on'), 90); }
 function setCount(n){ const el=$('#count'); const from=parseInt(el.textContent,10)||0;
   tween({dur:1.2, ease:E.out, update:p=>{ el.textContent=pad(Math.round(lerp(from,n,p)),3); }}); }
-function setLife(k, done){
-  const lis=[...document.querySelectorAll('#ages li')];
-  lis.forEach((li,i)=>{ li.classList.toggle('done', i<k || (done && i===k)); li.classList.toggle('cur', i===k && !done); });
-  setAge(LIFE[Math.min(k,LIFE.length-1)].age);
-}
+function setLife(k){ setAge(LIFE[Math.min(k,LIFE.length-1)].age); }
 const AGE_MIN=LIFE[0].age, AGE_MAX=LIFE[LIFE.length-1].age;
 function setAge(age){
   const a=Math.max(AGE_MIN,Math.min(AGE_MAX,age));
@@ -1387,7 +1090,6 @@ function setAge(age){
   $('#ageEnd').textContent=AGE_MAX;
   $('#fill').style.width=((a-AGE_MIN)/(AGE_MAX-AGE_MIN)*100)+'%';
 }
-$('#ages').innerHTML = LIFE.map(q=>`<li><i></i>${q.age}</li>`).join('') + '<li><i></i>∞</li>';
 
 function typeInto(el, text, cps=55){
   return new Promise(res=>{
@@ -1631,7 +1333,7 @@ function askQuestion(k, question=LIFE[k], heading=0){
   return new Promise(async res=>{
     const q=question, side=question!==LIFE[k];
     state.mode='question'; state.k=k; state.qn=q.options.length;
-    if(!side) setLife(k,false);
+    if(!side) setLife(k);
     setAge(q.age==null ? LIFE[k].age : q.age);
     $('#qage').textContent=`AGE ${q.age}`;
     const sequence=++questionSerial;
@@ -1735,7 +1437,7 @@ async function walkDecisionRoute(k,toK,route){
 function nextPoint(k, i){ return equalPathSegment(nodes[k],optAngle(i,LIFE[k].options.length)).getPoint(1); }
 async function unfold(k, i){
   const node=nodes[k], opts=LIFE[k].options, n=opts.length, last=k===LIFE.length-1;
-  choices[k]=i; saveJourney(); setLife(k,true);
+  choices[k]=i; saveJourney(); setLife(k);
   clearStubs(); sound.chime(k); flash(); cam.shake=.45;
   addNodeOrb(node, LIFE[k].age);
   const a=optAngle(i,n);
@@ -1879,7 +1581,6 @@ async function journey(){
     hideSubtitle();
     const i = await askQuestion(k);
     const {curve, tube, route} = await unfold(k, i);
-    choices[k]=i; saveJourney();
     const text = LIFE[k].options[i].narr;
     if(LIFE[k].major) await narrate(k, text); else subtitle(text);
     state.mode='walk'; state.k=k+1;
@@ -2091,7 +1792,6 @@ function addTreeLabel(text, pos, cls, g){
 
 function buildTimelineTree(actual){
   const dt = buildDecisionTree(); TT.dt = dt;
-  window.UNLIVED_TREE = dt.root;   // the full recursive structure, for inspection and editing
   const D = LIFE.length, flat = [];
   (function walk(n, pi){
     const r = { n, i:flat.length, parent:pi, children:[], depth:n.depth }; flat.push(r); n.index = r.i;
@@ -2629,7 +2329,7 @@ async function finale(){
   cam.pos.copy(T).add(new V3(2.7,1.9,4.2)); cam.look.copy(T).add(new V3(0,1.0,.4)); setCam('custom', null, 1.3);
   await sitOnThrone();
   startTreeMusic();
-  setLife(LIFE.length,false); document.querySelectorAll('#ages li').forEach(li=>li.classList.add('done')); $('#fill').style.width='100%';
+  setLife(LIFE.length); $('#fill').style.width='100%';
   buildTimelineTree(obs.actual);              // every possible life, still hidden
   showFline('Every road he took led here.');
   // 2 · 3 · the dais turns him to face the endless dark; the camera settles behind him, alone on his throne
@@ -2826,7 +2526,6 @@ addEventListener('keydown', e=>{
     if(state.walking || hurry){ e.preventDefault(); hurry=true; }
     return;
   }
-  if((e.key==='v' || e.key==='V') && !e.ctrlKey && !e.metaKey && !e.altKey && fpAllowed()){ setFP(view.fpT<.5); return; }
   if(state.mode==='question' && pendingPick){ const n=parseInt(e.key,10); if(n>=1 && n<=state.qn){ pendingPick(n-1); } }
   if(!observing()) return;
   if(e.key==='Escape'){ if(obs.sel>=0) backToTree(); else if(menuOpen()) setMenu(false); return; }
@@ -2842,10 +2541,6 @@ addEventListener('keydown', e=>{
 addEventListener('keyup', e=>{ if(e.code==='Space') hurry=false; });
 addEventListener('blur', ()=>{ hurry=false; });
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) hurry=false; });
-
-// inspection handle for development and testing (read-only use)
-window.__unlivedObserver = { get tree(){ return TT; }, obs, select, pick, hoverAt, fullView, chairView };
-window.__unlivedFig = { fig, state, cam, view, arm:ARM_SEAT, sit:SIT, gait:GAIT, get throne(){ return throne; }, get T(){ return T; } };
 
 /* ---------- direct entry: index.html#observer opens the final scene with the stored journey ---------- */
 function observerShortcut(){
