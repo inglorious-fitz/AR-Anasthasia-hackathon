@@ -3,11 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ttsHandler from './api/tts.js';
 
-// Load .env without needing external packages
-if (fs.existsSync('.env')) {
-  for (const line of fs.readFileSync('.env', 'utf8').split(/\r?\n/)) {
-    const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
-    if (m) process.env[m[1]] = m[2].replace(/^['"]|['"]$/g, '');
+// Load .env (or a file named just env) without needing external packages
+for (const file of ['.env', 'env']) {
+  if (!fs.existsSync(file)) continue;
+  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/);
+    if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^['"]|['"]$/g, '');
   }
 }
 
@@ -23,9 +24,9 @@ const MIME = {
 };
 
 http.createServer(async (req, res) => {
-  if (req.url === '/api/tts') {
+  if (req.url === '/api/tts' || req.url.startsWith('/api/tts?')) {
     let raw = '';
-    for await (const chunk of req) raw += chunk;
+    if (req.method === 'POST') for await (const chunk of req) raw += chunk;
     try { req.body = raw ? JSON.parse(raw) : {}; } catch { req.body = {}; }
     res.status = (code) => { res.statusCode = code; return res; };
     res.json = (obj) => {
@@ -46,4 +47,4 @@ http.createServer(async (req, res) => {
     res.statusCode = 404;
     res.end('Not found');
   }
-}).listen(3000, () => console.log('Running at http://localhost:3000'));
+}).listen(Number(process.env.PORT) || 3000, () => console.log(`Running at http://localhost:${Number(process.env.PORT) || 3000}`));

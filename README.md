@@ -47,7 +47,7 @@ When the walk ends you sit in the observer's chair and look at the whole tree: o
 ## Running locally
 The voice goes through a small serverless function, [`api/tts.js`](api/tts.js), which calls Fish Audio. A tiny Node server ([`server.mjs`](server.mjs), no dependencies) serves the site and that endpoint locally.
 
-1. Create a `.env` file in the project root:
+1. Create a `.env` (or `env`) file in the project root:
 
    ```env
    FISH_AUDIO_API_KEY=your_fish_audio_api_key
@@ -62,7 +62,7 @@ The voice goes through a small serverless function, [`api/tts.js`](api/tts.js), 
 
 3. Open <http://localhost:3000> and turn on **Voice** in the top-right corner.
 
-If the voice is off, slow (more than 7 seconds) or fails, the narration shows as text and the game carries on.
+The voice is streamed: it starts speaking within about a second, while Fish Audio is still generating the rest of the line, and the narration is typed out in step with it. If the voice is off, slow (more than 7 seconds) or fails, the narration shows as text and the game carries on.
 
 ### Deploying
 

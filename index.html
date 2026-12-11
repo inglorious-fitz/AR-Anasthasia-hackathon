@@ -756,60 +756,73 @@ function startTreeMusic(){
   treeMusicStarted = true;            // sound.set() resumes it later if sound is off right now
   if (sound.on) treeMusic.play().catch(console.error);
 }
-// the narrator's voice: each line is spoken by the Fish Audio voice model set on the server (api/tts.js)
-const VOICE_WAIT = 7000;   // ms to wait for a line before showing its words without the voice
+// the narrator's voice: each line is spoken by the Fish Audio voice model set on the server (api/tts.js).
+// The audio is streamed: the <audio> element plays from api/tts while Fish Audio is still generating the
+// rest of the line, so the voice starts within about a second and the words are typed out alongside it.
+const VOICE_WAIT = 7000;   // ms to wait for a line to become audible before showing its words without the voice
+const VOICE_CPS = 15;      // characters per second the narrator speaks, until the line's real length is known
 const voice = {
   on: false,
   audio: null,
   controller: null,
-  cache: new Map(),        // text → promise of its audio blob, so a line can be fetched before it is needed
+  cache: new Map(),        // text → an <audio> already streaming that line, so it can start before it is needed
 
   prepare(text) {
     if (!this.on) return null;
     if (!this.cache.has(text)) {
-      const req = fetch('api/tts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text })
-      }).then(async r => {
-        if (!r.ok) throw new Error(await r.text());
-        return r.blob();
-      });
-      req.catch(() => this.cache.delete(text));
-      this.cache.set(text, req);
+      const audio = new Audio();
+      audio.preload = 'auto';
+      audio.src = 'api/tts?text=' + encodeURIComponent(text);
+      audio.load();
+      this.cache.set(text, audio);
     }
     return this.cache.get(text);
   },
 
-  // starts the line; resolves with its length in seconds once it is audible,
+  // starts the line; resolves with its <audio> element as soon as it is audible,
   // or null when the voice is off, too slow or failed
   async speak(text) {
     if (!this.on) return null;
     this.stop();
     const token = {};
     this.controller = token;
+    const audio = this.prepare(text);
+    this.cache.delete(text);
+    this.audio = audio;
     try {
-      const blob = await Promise.race([this.prepare(text), sleepReal(VOICE_WAIT).then(() => null)]);
-      this.cache.delete(text);
-      if (!blob || !this.on || this.controller !== token) return null;
-      const url = URL.createObjectURL(blob);
-      const audio = new Audio(url);
-      this.audio = audio;
-      audio.onended = () => { URL.revokeObjectURL(url); if (this.audio === audio) this.audio = null; };
-      await audio.play();
-      if (this.audio !== audio) return null;
-      return isFinite(audio.duration) ? audio.duration : null;
+      const failed = new Promise((_, rej) => audio.addEventListener('error', () => rej(audio.error), { once: true }));
+      const playing = await Promise.race([audio.play().then(() => true), failed, sleepReal(VOICE_WAIT).then(() => false)]);
+      if (!playing || !this.on || this.controller !== token) {
+        if (this.audio === audio) this.stop();
+        return null;
+      }
+      return audio;
     } catch (error) {
       console.error('Fish Audio error:', error);
+      if (this.audio === audio) this.stop();
       return null;
     }
+  },
+
+  // resolves when the line has finished (or was stopped)
+  ended(audio) {
+    return new Promise(res => {
+      if (!audio || audio.ended || this.audio !== audio) return res();
+      const done = () => { clearInterval(iv); res(); };
+      audio.addEventListener('ended', done, { once: true });
+      audio.addEventListener('error', done, { once: true });
+      const iv = setInterval(() => { if (this.audio !== audio) done(); }, 250);
+    });
   },
 
   stop() {
     this.controller = null;
     if (this.audio) {
-      this.audio.pause();
+      const a = this.audio;
       this.audio = null;
+      a.pause();
+      a.removeAttribute('src');   // closes the stream, so the server stops generating
+      a.load();
     }
   }
 };
@@ -1363,6 +1376,30 @@ function typeInto(el, text, cps=55){
   });
 }
 
+// types the words in step with a streaming voice line: as far as the narrator has got, and the rest
+// quickly once the line ends. Typing pauses if the stream stalls, so words never run ahead of the voice.
+function typeAlong(el, text, audio){
+  return new Promise(res=>{
+    el.textContent=''; el.classList.add('typing'); let i=0, done=false, last=performance.now();
+    const iv=setInterval(()=>{
+      const now=performance.now(), dt=(now-last)/1000; last=now;
+      let target;
+      if(audio.ended || voice.audio!==audio) target=i+Math.max(1, dt*90);          // voice finished: catch up
+      else {
+        const d=audio.duration;
+        const cps=isFinite(d) && d>0 ? text.length/(d*.95) : VOICE_CPS;
+        target=Math.min(text.length, audio.currentTime*cps);
+      }
+      // never leap ahead: catching up to a corrected estimate happens at a brisk but readable pace
+      const next=Math.min(text.length, Math.floor(Math.min(target, i+Math.max(1, dt*40))));
+      if(next>i){ if(Math.floor(next/3)>Math.floor(i/3)) sound.tick(); i=next; el.textContent=text.slice(0,i); }
+      if(i>=text.length) fin();
+    }, 30);
+    function fin(){ if(done) return; done=true; clearInterval(iv); el.textContent=text; el.classList.remove('typing'); el._skip=null; res(); }
+    el._skip=fin;
+  });
+}
+
 /* ---------- stubs: the roads ahead ---------- */
 function showStubs(k, question=LIFE[k], heading=0){
   const node=nodes[k], opts=question.options, n=opts.length;
@@ -1727,9 +1764,9 @@ function narrate(k, text, ageOverride=null){
     $('#nlabel').textContent = `AGE ${ageOverride ?? LIFE[k].age} · THE ARCHIVIST REMEMBERS`;
     $('#narr').classList.add('show');
     const btn=$('#ncont'); btn.classList.remove('show'); $('#ntext').textContent='';
-    // the words are typed out alongside the voice, finishing as it does
-    const dur = await voice.speak(text);
-    await typeInto($('#ntext'), text, dur ? Math.max(10, text.length/(dur*.95)) : 40);
+    // the words are typed out alongside the voice as it streams in, finishing as it does
+    const audio = await voice.speak(text);
+    await (audio ? typeAlong($('#ntext'), text, audio) : typeInto($('#ntext'), text, 40));
     btn.classList.add('show'); btn.focus({preventScroll:true});
     const go=()=>{ if(pendingNarr!==go) return; pendingNarr=null; btn.removeEventListener('click',go); voice.stop(); btn.blur();
       btn.classList.remove('show'); $('#narr').classList.remove('show'); document.body.classList.remove('cine'); res(); };
@@ -1745,10 +1782,14 @@ let subT=null, subN=0;
 async function subtitle(text){
   const el=$('#subtitle'), n=++subN;
   clearTimeout(subT); el.classList.remove('show');
-  const dur = await voice.speak(text);
+  const audio = await voice.speak(text);
   if(n!==subN) return;
   el.textContent=text; el.classList.add('show');
-  subT=setTimeout(()=>el.classList.remove('show'), Math.max(7, (dur||0)+1.5)*1000);
+  const shown=performance.now();
+  if(audio) await voice.ended(audio);
+  if(n!==subN) return;
+  const left=Math.max(audio ? 1500 : 0, 7000-(performance.now()-shown));
+  subT=setTimeout(()=>el.classList.remove('show'), left);
 }
 function hideSubtitle(){ subN++; clearTimeout(subT); $('#subtitle').classList.remove('show'); }
 
@@ -2564,10 +2605,12 @@ async function finale(){
   // 10 · the invitation to explore
   await wait(RM?.2:1.4);
   document.body.classList.add('invite'); obs.interactive=true;
-  const dur = await voice.speak(ending);
+  const audio = await voice.speak(ending);
   showFline(ending);
   setTimeout(()=>{ const s=$('#fhint'); s.textContent=`And here he sits, watching all the lives he could have lived · ${TT.leaves.length} lives, one of them lived`; s.classList.add('show'); }, 900);
-  setTimeout(()=>{ $('#fline').classList.remove('show'); $('#fhint').classList.remove('show'); }, Math.max(22, (dur||0)+4)*1000);
+  const shown=performance.now();
+  if(audio) await voice.ended(audio);
+  setTimeout(()=>{ $('#fline').classList.remove('show'); $('#fhint').classList.remove('show'); }, Math.max(audio ? 4000 : 0, 22000-(performance.now()-shown)));
 }
 
 /* ---------- controls ---------- */
