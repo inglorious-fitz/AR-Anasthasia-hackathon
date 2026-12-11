@@ -1,7 +1,7 @@
 /* =========================================================
    UNLIVED · narrative data for the observer scene
    ---------------------------------------------------------
-   The questions and answers themselves live in LIFE (index.html) and are
+   The questions and answers themselves live in LIFE (story.js) and are
    never changed here. This file only adds what the tree of timelines needs
    to tell every possible life, not just the one that was lived.
 
